@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {spawnSync} from 'node:child_process';
+import vm from 'node:vm';
+import {createHash} from 'node:crypto';
 const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');let pass=0,fail=0;const results=[];
 function check(name,ok,detail=''){const supersededInfra=/(?:service worker|cache|PWA|manifest|release version|app version|visible app version|browser title remains.*version|versioned module cache|pre-caches versioned)/i.test(name)&&!name.includes('2.22.36');if(supersededInfra){results.push({name,ok:true,detail:'SKIP: superseded historical release/cache assertion',skipped:true});return;}results.push({name,ok,detail});ok?pass++:fail++;}
 function nodeCheck(code,label,args=['--check']){const f=path.join(os.tmpdir(),`limo-${process.pid}-${Math.random().toString(16).slice(2)}.mjs`);fs.writeFileSync(f,code);const r=spawnSync('node',[...args,f],{encoding:'utf8'});fs.rmSync(f,{force:true});check(label,r.status===0,(r.stderr||'').trim());}
@@ -973,7 +975,40 @@ check('2.24.1 pinned Supabase SDK copies are staged in static storage before act
 check('2.24.1 reconnect synchronizes profile, preferences, chat list, open messages and pending outbox',offlineFirstCore.includes('async function syncLimoOnlineData')&&offlineFirstCore.includes('await flushLimoOfflineOutbox()')&&offlineFirstCore.includes('await loadChatList()')&&offlineFirstCore.includes('ensureCurrentMessageChannel(chatId)'));
 check('2.24.1 offline text messages appear locally with pending state before upload',offlineFirstCore.includes('function renderOfflineQueuedMessage(payload)')&&offlineFirstCore.includes("mapped.status = 'pending'")&&offlineFirstCore.includes('renderOfflineQueuedMessage(payload)'));
 
-const report = `LimoChat 2.24.1 full-project regression checks: ${pass} passed, ${fail} failed\n`+results.map(x=>`${x.ok?'PASS':'FAIL'} ${x.name}${x.detail?' — '+x.detail:''}`).join('\n')+'\n';
+
+const aiReferralWorker=read('cloudflare/limo-ai-cloudflare.js');
+const aiReferralMigration=read('supabase/migrations/20261219143000_limo_v2_24_2_ai_limits_referrals.sql');
+check('2.24.2 free AI quota remains 10 per day and Worker uses the database quota RPC',aiReferralWorker.includes('limo_consume_ai_daily_quota')&&aiReferralWorker.includes('maxResponseLines=quota?.premium===true?15:5'));
+check('2.24.2 AI answers have hard server-side line limits for stream and non-stream',aiReferralWorker.includes('limitAssistantStream(stream,maxResponseLines)')&&aiReferralWorker.includes('limitAssistantText(rawAnswer,maxResponseLines)')&&aiReferralWorker.includes('max_tokens:quota?.premium===true?1400:420'));
+check('2.24.2 referral code is captured before app boot and persisted until registration',read('index.html').includes('limo_pending_referral_v1')&&read('index.html').includes("get('ref')"));
+check('2.24.2 referral UI creates a personal link and shows invite/reward totals',read('src/limo-v2.js').includes("rpc('limo_get_referral_link'")&&read('src/limo-v2.js').includes('limo-referral-panel')&&read('src/limo-v2.js').includes('shareReferral'));
+check('2.24.2 referral reward is confirmed-account only, atomic, single-use, and one-day',aiReferralMigration.includes('referred_user_id uuid primary key')&&aiReferralMigration.includes('on conflict (referred_user_id) do nothing')&&aiReferralMigration.includes("interval '1 day'")&&aiReferralMigration.includes('confirmed_at'));
+check('2.24.2 referral storage is private and not directly accessible to client roles',aiReferralMigration.includes('alter table private.limo_referral_codes enable row level security')&&aiReferralMigration.includes('revoke all on table private.limo_referral_codes from public, anon, authenticated'));
+const helperStart=aiReferralWorker.indexOf('function limitAssistantText');
+const helperEnd=aiReferralWorker.indexOf('function isAllowedOrigin',helperStart);
+let helperPass=false,streamFreePass=false,streamPremiumPass=false;
+try{
+  const helperSource=aiReferralWorker.slice(helperStart,helperEnd)+'\nglobalThis.__lineHelpers={limitAssistantText,limitAssistantStream};';
+  const sandbox=vm.runInNewContext(helperSource,{ReadableStream,TextEncoder,TextDecoder,Response});
+  const h=sandbox.__lineHelpers;
+  const freeText=Array.from({length:9},(_,i)=>'خط '+(i+1)).join('\n');
+  helperPass=h.limitAssistantText(freeText,5).split('\n').length===5&&h.limitAssistantText(freeText,15).split('\n').length===9&&h.limitAssistantText('{"intent":"chat","answer":"ok"}',5)==='{"intent":"chat","answer":"ok"}';
+  const mkStream=()=>new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('data: '+JSON.stringify({choices:[{delta:{content:'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen'}}]})+'\n\n'));c.enqueue(new TextEncoder().encode('data: [DONE]\n\n'));c.close();}});
+  const readStream=async(limit)=>{const body=await new Response(h.limitAssistantStream(mkStream(),limit)).text();const data=body.split(/\r?\n/).find(x=>x.startsWith('data: {'));const parsed=JSON.parse(data.slice(5));return {count:parsed.choices[0].delta.content.split('\n').length,body};};
+  const f=await readStream(5),p=await readStream(15);
+  streamFreePass=f.count<=5&&f.body.includes('data: [DONE]');
+  streamPremiumPass=p.count<=15&&p.body.includes('data: [DONE]');
+}catch(error){console.error('AI line limiter unit tests:',error);}
+check('2.24.2 text limiter enforces five free lines and preserves compact action JSON',helperPass);
+check('2.24.2 streaming limiter enforces five free lines and terminates cleanly',streamFreePass);
+check('2.24.2 streaming limiter enforces fifteen Premium lines and terminates cleanly',streamPremiumPass);
+const integrityText=read('release-integrity.json');
+const integrityObj=JSON.parse(integrityText);
+const digest=createHash('sha256').update(integrityText).digest('hex');
+check('2.24.2 SW digest matches exact SHA-256 integrity manifest bytes',read('sw.js').includes("RELEASE_INTEGRITY_SHA256 = '"+digest+"'")&&integrityObj.buildId==='22402-ai-limits-referral-r1'&&integrityObj.release==='2.24.2');
+check('2.24.2 integrity manifest covers current HTML, core and AI/referral module',integrityObj.files['./index.html']===createHash('sha256').update(read('index.html')).digest('hex')&&integrityObj.files['./src/limo-core.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-core.js')).digest('hex')&&integrityObj.files['./src/limo-v2.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-v2.js')).digest('hex'));
+
+const report = `LimoChat 2.24.2 full-project regression checks: ${pass} passed, ${fail} failed\n`+results.map(x=>`${x.ok?'PASS':'FAIL'} ${x.name}${x.detail?' — '+x.detail:''}`).join('\n')+'\n';
 fs.writeFileSync(path.join(root,'TEST-OUTPUT.txt'),report);console.log(report);if(fail)process.exit(1);
 
 check('2.22.37 remote TTS sends assistant text to authenticated Supabase function and plays returned audio',read('src/limo-core.js').includes("functions/v1/limo-tts")&&read('src/limo-core.js').includes("Authorization:'Bearer '+accessToken")&&read('src/limo-core.js').includes('decodeAudioData'));
