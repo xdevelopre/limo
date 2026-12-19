@@ -1003,6 +1003,7 @@ check('2.24.2 streaming limiter enforces five free lines and terminates cleanly'
 check('2.24.2 streaming limiter enforces fifteen Premium lines and terminates cleanly',streamPremiumPass);
 const integrityText=read('release-integrity.json');
 const integrityObj=JSON.parse(integrityText);
+check('2.24.2 deployment identifier agrees with the active build metadata',read('sw.js').includes("const RELEASE_BUILD_ID = '22402-ai-limits-referral-r1'")&&JSON.parse(integrityText).buildId==='22402-ai-limits-referral-r1');
 const digest=createHash('sha256').update(integrityText).digest('hex');
 check('2.24.2 exact release integrity hash matches expected SHA-256 bytes',read('sw.js').includes("RELEASE_INTEGRITY_SHA256 = '"+digest+"'")&&integrityObj.buildId==='22402-ai-limits-referral-r1'&&integrityObj.release==='2.24.2');
 check('2.24.2 integrity file digests cover current HTML, core and referral code',integrityObj.files['./index.html']===createHash('sha256').update(read('index.html')).digest('hex')&&integrityObj.files['./src/limo-core.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-core.js')).digest('hex')&&integrityObj.files['./src/limo-v2.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-v2.js')).digest('hex'));
