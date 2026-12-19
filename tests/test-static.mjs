@@ -929,7 +929,7 @@ check('2.22.40 updater verifies release asset digests using SHA-256 before activ
 check('2.22.40 user records are not deleted while previous shell copies are retained',limoVoiceSw.includes("key.startsWith('limo-chat-v')")&&limoVoiceSw.includes('previousAppCaches.slice(0, Math.max(0, previousAppCaches.length - 2))')&&!limoVoiceSw.includes('indexedDB.deleteDatabase')&&!limoVoiceSw.includes('localStorage.clear'));
 check('2.22.40 app shell text resources all carry SHA-256 integrity values',Object.entries(limoIntegrity.files).filter(([path])=>!path.endsWith('.png')).length>=20&&Object.values(limoIntegrity.files).every(hash=>/^[a-f0-9]{64}$/.test(hash)));
 check('2.22.40 local speech loading remains active while assistantSetBusy releases the microphone',limoVoiceCore.includes('limoAssistantSpeechPending&&!speaking')&&limoVoiceCore.includes('limoAssistantSpeechPending=true')&&limoVoiceCore.includes('limoAssistantSpeechPending=false'));
-check('2.22.40 integrity metadata covers the app shell and all critical voice modules',limoIntegrity.buildId==='22401-offline-first-r1'&&limoIntegrity.files['./index.html']&&limoIntegrity.files['./src/limo-core.js?build=22401-offline-first-r1']&&limoIntegrity.files['./src/limo-persian-tts.js?build=22401-offline-first-r1']&&limoIntegrity.files['./src/limo-persian-tts-worker.js?build=22401-offline-first-r1']);
+check('2.22.40 integrity metadata covers the app shell and all critical voice modules',limoIntegrity.buildId==='22402-ai-limits-referral-r1'&&limoIntegrity.files['./index.html']&&limoIntegrity.files['./src/limo-core.js?build=22402-ai-limits-referral-r1']&&limoIntegrity.files['./src/limo-persian-tts.js?build=22401-offline-first-r1']&&limoIntegrity.files['./src/limo-persian-tts-worker.js?build=22401-offline-first-r1']);
 
 const voiceConsentCore=read('src/limo-core.js');
 const voiceConsentBridge=read('src/limo-persian-tts.js');
@@ -989,8 +989,7 @@ const helperEnd=aiReferralWorker.indexOf('function isAllowedOrigin',helperStart)
 let helperPass=false,streamFreePass=false,streamPremiumPass=false;
 try{
   const helperSource=aiReferralWorker.slice(helperStart,helperEnd)+'\nglobalThis.__lineHelpers={limitAssistantText,limitAssistantStream};';
-  const sandbox=vm.runInNewContext(helperSource,{ReadableStream,TextEncoder,TextDecoder,Response});
-  const h=sandbox.__lineHelpers;
+  const h=vm.runInNewContext(helperSource+'\n({limitAssistantText,limitAssistantStream})',{ReadableStream,TextEncoder,TextDecoder,Response});
   const freeText=Array.from({length:9},(_,i)=>'خط '+(i+1)).join('\n');
   helperPass=h.limitAssistantText(freeText,5).split('\n').length===5&&h.limitAssistantText(freeText,15).split('\n').length===9&&h.limitAssistantText('{"intent":"chat","answer":"ok"}',5)==='{"intent":"chat","answer":"ok"}';
   const mkStream=()=>new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('data: '+JSON.stringify({choices:[{delta:{content:'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen'}}]})+'\n\n'));c.enqueue(new TextEncoder().encode('data: [DONE]\n\n'));c.close();}});
@@ -1005,8 +1004,8 @@ check('2.24.2 streaming limiter enforces fifteen Premium lines and terminates cl
 const integrityText=read('release-integrity.json');
 const integrityObj=JSON.parse(integrityText);
 const digest=createHash('sha256').update(integrityText).digest('hex');
-check('2.24.2 SW digest matches exact SHA-256 integrity manifest bytes',read('sw.js').includes("RELEASE_INTEGRITY_SHA256 = '"+digest+"'")&&integrityObj.buildId==='22402-ai-limits-referral-r1'&&integrityObj.release==='2.24.2');
-check('2.24.2 integrity manifest covers current HTML, core and AI/referral module',integrityObj.files['./index.html']===createHash('sha256').update(read('index.html')).digest('hex')&&integrityObj.files['./src/limo-core.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-core.js')).digest('hex')&&integrityObj.files['./src/limo-v2.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-v2.js')).digest('hex'));
+check('2.24.2 exact release integrity hash matches expected SHA-256 bytes',read('sw.js').includes("RELEASE_INTEGRITY_SHA256 = '"+digest+"'")&&integrityObj.buildId==='22402-ai-limits-referral-r1'&&integrityObj.release==='2.24.2');
+check('2.24.2 integrity file digests cover current HTML, core and referral code',integrityObj.files['./index.html']===createHash('sha256').update(read('index.html')).digest('hex')&&integrityObj.files['./src/limo-core.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-core.js')).digest('hex')&&integrityObj.files['./src/limo-v2.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-v2.js')).digest('hex'));
 
 const report = `LimoChat 2.24.2 full-project regression checks: ${pass} passed, ${fail} failed\n`+results.map(x=>`${x.ok?'PASS':'FAIL'} ${x.name}${x.detail?' — '+x.detail:''}`).join('\n')+'\n';
 fs.writeFileSync(path.join(root,'TEST-OUTPUT.txt'),report);console.log(report);if(fail)process.exit(1);
