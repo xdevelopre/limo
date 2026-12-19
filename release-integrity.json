@@ -1,10 +1,10 @@
 {
-  "release": "2.24.1",
-  "buildId": "22401-offline-first-r1",
+  "release": "2.24.2",
+  "buildId": "22402-ai-limits-referral-r1",
   "algorithm": "SHA-256",
   "files": {
-    "./": "be18c69b3bb32beec059961c6f582d2b3976442d43a2f1b9e8f70e15bdda5eff",
-    "./index.html": "be18c69b3bb32beec059961c6f582d2b3976442d43a2f1b9e8f70e15bdda5eff",
+    "./": "4104f809f73482adeec226b434ccd33ca5214a0c3dfdaf25d75daaf08482f657",
+    "./index.html": "4104f809f73482adeec226b434ccd33ca5214a0c3dfdaf25d75daaf08482f657",
     "./manifest.json": "b6977ac5091d11a2a4e9d43093b2134076e667c7cfa7721aa2d691024f506067",
     "./admin.html": "34ff0fb8d1cc7c3022e23912f5d54734933b866024e622ae7ff3da9fdc7407c1",
     "./reset-password.html": "2fa2b24db72ae71bb521a3df200444593aa4bab6b058fa097d4ae591dc0162d3",
@@ -13,7 +13,6 @@
     "./src/limo-app-ads.js?build=22209-apps-tab-ads": "dc798aa2df35bb89f357567cc9277526ba5ba8fb8c65a111d1db85f836d3d66c",
     "./src/limo-app-ads.css?build=22210-apps-ads-16-9": "3b1b0c87f182511bd30d0e9ed1b27a546fe0fa2346ff9aa22b27ba980c8c6cf8",
     "./src/limo-logger.js?build=21812-logger": "b242b62bd934434ab83ffbec4d92ebd0b7fabbdbc6fd61a892b7e0e1a9029bc2",
-    "./src/limo-v2.js?build=22223-ai-stream-voice-scroll-r1": "3d487c7bd4a9732beb168d4d218b3cd397ef33fc4b9bce731f4bd9a9f39d00f8",
     "./src/limo-v2-14.js?build=22201-workspace-retry": "5d81ea3a1ec6f47b5debee6603c53d67bcc50c77e526955d421c4139db9ffdc6",
     "./src/limo-life.js?build=22004-fast-start": "f5006e4f6c1832c53ee274f28772969f81cefab139a8e0e633fc2fa60184b5b8",
     "./src/limo-life-dashboard.js?build=22203-profile-space": "c8844dd1799767723b4a95b4f526e87101f01213f36f0d61c5581c3322357770",
@@ -21,8 +20,9 @@
     "./src/limo-motion.css": "ecd211c09b6aa81be26259c899adf6034b60085070323d3ea96a103d691af47e",
     "./favicon.svg": "b02da78bd219ab0497097a8bcb66648073c029c8b2b36521bc454d4cea052198",
     "./logo.svg": "b02da78bd219ab0497097a8bcb66648073c029c8b2b36521bc454d4cea052198",
-    "./src/limo-core.js?build=22401-offline-first-r1": "4c42973c7411d39b52fa49e50cbdcf65bec2669df5a5d773b1e46c7900f226c1",
     "./src/limo-persian-tts.js?build=22401-offline-first-r1": "e00fa1bfce34aa30922558dfdd62663e8c34a4014dc7c1c5b1487303a4508bf0",
-    "./src/limo-persian-tts-worker.js?build=22401-offline-first-r1": "9181e40b181862f3ff4546d2064d710f7dae7853ca064da73e64e2354eba676e"
+    "./src/limo-persian-tts-worker.js?build=22401-offline-first-r1": "9181e40b181862f3ff4546d2064d710f7dae7853ca064da73e64e2354eba676e",
+    "./src/limo-core.js?build=22402-ai-limits-referral-r1": "2e801e2bb25fa14094816727f23ad7b43ee533fe21fe2df76b073db9e3d08f72",
+    "./src/limo-v2.js?build=22402-ai-limits-referral-r1": "ce3e8d058956702ddbce37db56ee15b5fda3144544a04ec36a72f3783ab19f93"
   }
 }
