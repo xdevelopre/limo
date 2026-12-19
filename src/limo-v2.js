@@ -14,6 +14,46 @@
   const chat = () => core.getChat?.() || {};
   const prefs = () => core.getPrefs?.() || {};
   const baseRender = window.renderSubMenu;
+
+  const LIMO_REFERRAL_STORAGE_KEY='limo_pending_referral_v1';
+  let referralClaimPromise=null;
+  let referralInfoCache=null;
+  async function applyPendingReferral(){
+    if(referralClaimPromise)return referralClaimPromise;
+    let code='';
+    try{code=String(localStorage.getItem(LIMO_REFERRAL_STORAGE_KEY)||'').trim().toUpperCase();}catch{}
+    if(!/^[A-F0-9]{12}$/.test(code))return;
+    referralClaimPromise=(async()=>{
+      try{
+        const {data:sessionData,error:sessionError}=await db.auth.getSession();
+        if(sessionError)throw sessionError;
+        if(!sessionData?.session?.user?.id)return;
+        const {data,error}=await db.rpc('limo_claim_referral',{p_code:code});
+        if(error)throw error;
+        if(data?.ok===true){
+          try{localStorage.removeItem(LIMO_REFERRAL_STORAGE_KEY);}catch{}
+          premiumStatusCache=null;
+          toast(data.reward_days===1
+            ?'دعوتت با موفقیت ثبت شد؛ یک روز Limo Premium به معرفت اضافه شد.'
+            :'دعوت ثبت شد؛ اشتراک پرمیوم معرفت از قبل بدون تاریخ انقضا فعال است.');
+          void refreshPremiumStatus();
+          return;
+        }
+        const terminalCodes=['REFERRAL_CODE_INVALID','REFERRAL_WINDOW_CLOSED','REFERRAL_SELF_NOT_ALLOWED','REFERRAL_ALREADY_CLAIMED','REFERRER_UNAVAILABLE'];
+        if(terminalCodes.includes(data?.code)){try{localStorage.removeItem(LIMO_REFERRAL_STORAGE_KEY);}catch{}}
+        else if(data?.code==='REFERRAL_ACCOUNT_NOT_CONFIRMED')toast('برای ثبت پاداش، ابتدا تأیید نهایی حساب را کامل کن.');
+      }catch(error){console.warn('Limo referral claim is pending:',error);}
+    })();
+    try{return await referralClaimPromise;}finally{referralClaimPromise=null;}
+  }
+  if(db.auth?.onAuthStateChange){
+    db.auth.onAuthStateChange((_event,session)=>{if(session?.user)setTimeout(()=>{void applyPendingReferral();},0);});
+  }
+  if(db.auth?.getSession){
+    void db.auth.getSession().then(({data,error})=>{if(!error&&data?.session?.user)setTimeout(()=>{void applyPendingReferral();},0);})
+      .catch(error=>console.warn('Limo referral session check:',error));
+  }
+  window.addEventListener('limo:session-ready',()=>setTimeout(()=>{void applyPendingReferral();},0));
   let activeRoom = null;
   let roomChannel = null;
   let spaceChannel = null;
@@ -1454,6 +1494,37 @@
     const url=new URL('./',location.href);url.searchParams.set('open','premium');
     return window.shareLimoLink?.(url.href,'Limo Premium','صفحه اشتراک ویژه Limo Chat را ببین.');
   }
+
+  async function refreshReferralDetails(){
+    const linkNode=$('limo-referral-link'),statsNode=$('limo-referral-stats');
+    if(!linkNode)return null;
+    try{
+      const {data,error}=await db.rpc('limo_get_referral_link');
+      if(error)throw error;
+      const code=String(data?.code||'').trim().toUpperCase();
+      if(!data?.ok||!/^[A-F0-9]{12}$/.test(code))throw new Error('کد دعوت معتبر از سرور دریافت نشد.');
+      const url=new URL('https://xdevelopre.github.io/limochat/');
+      url.searchParams.set('ref',code);
+      referralInfoCache={code,url:url.href,invited:Number(data.invited_count)||0,rewarded:Number(data.rewarded_count)||0};
+      linkNode.textContent=url.href;linkNode.dataset.url=url.href;
+      if(statsNode)statsNode.textContent='دعوت‌های موفق: '+new Intl.NumberFormat('fa-IR').format(referralInfoCache.invited)+' · روزهای پرمیوم افزوده‌شده: '+new Intl.NumberFormat('fa-IR').format(referralInfoCache.rewarded);
+      return referralInfoCache;
+    }catch(error){
+      linkNode.textContent='ساخت لینک دعوت ناموفق بود؛ دوباره تلاش کن.';
+      if(statsNode)statsNode.textContent='اطلاعات دعوت از سرور دریافت نشد.';
+      console.warn('Limo referral details:',error);return null;
+    }
+  }
+  async function shareReferral(){
+    const info=referralInfoCache||await refreshReferralDetails();
+    if(!info?.url)return toast('لینک اختصاصی دعوت هنوز آماده نیست؛ دوباره تلاش کن.');
+    if(typeof window.shareLimoLink==='function'){
+      await window.shareLimoLink(info.url,'دعوت به Limo Chat','با لینک اختصاصی من در لیموچت ثبت‌نام کن؛ به ازای هر ثبت‌نام جدید و تأییدشده، یک روز پرمیوم به من می‌رسد.');
+      return;
+    }
+    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(info.url);toast('لینک دعوت کپی شد.');}else toast('مرورگر امکان کپی لینک را فراهم نکرد.');}
+    catch(error){toast('کپی لینک دعوت انجام نشد.');}
+  }
   function renderPremium(){
     featureHeader('لیمو پرمیوم');
     setBody(`
@@ -1481,6 +1552,14 @@
         </section>
         <p class="limo-premium-benefits-note">امکانات قابل استفاده به قابلیت‌های فعال نسخهٔ فعلی لیموچت و محدودیت‌های فنی هر نوع رسانه بستگی دارد.</p>
 
+         <section class="limo-v2-card" id="limo-referral-panel" style="margin:14px 0;padding:16px;border:1px solid var(--border);border-radius:var(--radius,18px);background:var(--panel)">
+           <div style="display:flex;align-items:center;gap:10px"><i class="fa-solid fa-user-plus" style="font-size:22px;color:var(--primary-dark)"></i><div><b>دعوت دوستان و دریافت پرمیوم</b><div style="font-size:11px;color:var(--muted);margin-top:4px">با ثبت‌نام موفق هر دوست جدید از لینک تو، یک روز پرمیوم هدیه می‌گیری.</div></div></div>
+           <div id="limo-referral-link" dir="ltr" style="margin:12px 0;padding:10px;border:1px dashed var(--border);border-radius:12px;background:var(--bg);font-size:11px;line-height:1.8;overflow-wrap:anywhere;text-align:left">در حال ساخت لینک اختصاصی…</div>
+           <button type="button" class="limo-v2-btn" style="width:100%" onclick="LimoV2.shareReferral()"><i class="fa-solid fa-share-nodes"></i> اشتراک‌گذاری لینک دعوت من</button>
+           <small id="limo-referral-stats" style="display:block;margin-top:10px;text-align:center;color:var(--muted)">در حال دریافت آمار دعوت‌ها…</small>
+           <p style="font-size:10px;line-height:1.8;color:var(--muted);margin:8px 0 0">پاداش فقط برای حساب جدید، تأییدشده و یک‌بار برای هر کاربر ثبت می‌شود؛ کلیک روی لینک به‌تنهایی پاداش ندارد.</p>
+         </section>
+
         <section class="limo-premium-plans-section">
           <div class="limo-premium-section-title"><h3>طرح‌های اشتراک</h3><span></span></div>
           <div id="premium-plan-list" class="limo-premium-plan-list"><div class="limo-premium-pricing-loading">در حال دریافت قیمت‌های به‌روز…</div></div>
@@ -1502,6 +1581,7 @@
       </div>`);
     void refreshPremiumPrices();
     void refreshPremiumStatus();
+     void refreshReferralDetails();
   }
   async function refreshPremiumPrices(){
     const buy=$('premium-buy-button');
@@ -1966,7 +2046,7 @@
     renderWorld,loadWorld,filterWorld,openCreateRoom,closeCreateRoom,createRoom,openRoom,sendRoomMessage,leaveRoom,createPoll,toggleRoomVoice,beginRoomExpiryHold,endRoomExpiryHold,cancelRoomExpiryHold,handleRoomSendClick,openRoomExpiryMenu,closeRoomExpiryMenu,setRoomMessageExpiry,
     renderSpace,createSpace,joinSpace,copySpaceInvite,addTask,addNote,sendSpaceMessage,setSpaceTab,toggleSpacePanel,filterSpaces,toggleSpaceInfo,handleSpaceMessageKeydown,resizeSpaceComposer,renderAI,aiAsk,aiTranslate,aiSummarize,aiTasks,aiLinks,aiSearch,aiReply,copyAI,sharePremium,
     renderMini,miniDice,miniCalculator,calcRun,miniText,textStats,miniPicker,pickOption,
-    renderSchedule,saveScheduled,renderPremium,selectPremiumPlan,renderLanguage,saveLanguage,renderProfileId,renderInstall,renderDiagnostics,runDiagnostics,copyText,startMainVoiceNote,applyBasicLocale,openUser,chooseRoomMedia,uploadRoomMedia,requestPremium,copyPremiumRequest,startPrivateChat,loadOlderRoomMessages,
+    renderSchedule,saveScheduled,renderPremium,selectPremiumPlan,shareReferral,renderLanguage,saveLanguage,renderProfileId,renderInstall,renderDiagnostics,runDiagnostics,copyText,startMainVoiceNote,applyBasicLocale,openUser,chooseRoomMedia,uploadRoomMedia,requestPremium,copyPremiumRequest,startPrivateChat,loadOlderRoomMessages,
     installApp,flushOutbox,loadRoomMessages,renderProfileContent,renderPublicProfileContent,openProfileStory,openStoryForUser,closeProfileStoryViewer,updateProfileComposerUI,clearProfileComposerImage
   };
 
