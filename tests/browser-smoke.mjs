@@ -4,13 +4,17 @@ import path from 'node:path';
 
 const baseURL = process.env.LIMO_TEST_URL || 'https://xdevelopre.github.io/limochat/';
 const artifactDir = path.resolve('browser-test-artifacts');
-const expectedRelease = '2.24.1';
+const expectedRelease = '2.24.2';
 fs.mkdirSync(artifactDir, { recursive: true });
 
 const scenarios = [
   { name: 'desktop-chromium', viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false },
   { name: 'android-mobile-chromium', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
 ];
+
+const referralSmokeURL = new URL(baseURL);
+referralSmokeURL.searchParams.set('ref', 'A1B2C3D4E5F6');
+const startupURL = referralSmokeURL.toString();
 
 const browser = await chromium.launch({ headless: true });
 const summary = [];
@@ -66,7 +70,7 @@ try {
       let publishedVersion = '';
       const releaseDeadline = Date.now() + 180000;
       do {
-        response = await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+        response = await page.goto(startupURL, { waitUntil: 'domcontentloaded', timeout: 60000 });
         publishedVersion = await page.locator('meta[name="limo-version"]').getAttribute('content').catch(() => '');
         if (publishedVersion === expectedRelease) break;
         await page.waitForTimeout(5000);
@@ -94,6 +98,9 @@ try {
       check('application core and Supabase Auth finish booting', boot.ready && boot.core && boot.auth, JSON.stringify(boot));
       check('welcome screen is reachable after startup', welcomeReached && boot.welcomeActive, JSON.stringify({...boot,welcomeReached}));
       check('release meta is present', boot.version === expectedRelease, boot.version);
+      const referralCodeStored = await page.evaluate(() => localStorage.getItem('limo_pending_referral_v1'));
+      check('referral code from the invite URL is stored before application initialization',referralCodeStored === 'A1B2C3D4E5F6',referralCodeStored || 'missing');
+
       const verifiedWorker = await page.evaluate(async () => {
         const integrityResponse = await fetch('./release-integrity.json', { cache:'no-store' }).catch(() => null);
         const integrity = integrityResponse?.ok ? await integrityResponse.json().catch(() => null) : null;
@@ -123,7 +130,7 @@ try {
         ]);
         const reg = registration || await navigator.serviceWorker.getRegistration().catch(() => null);
         const keys = await caches.keys();
-        const releaseCacheName = 'limo-chat-v2.24.1-offline-first-r1';
+        const releaseCacheName = 'limo-chat-v2.24.2-ai-limits-referral-r1';
         const appCache = await caches.open(releaseCacheName);
         const integrityCacheResponse = await appCache.match(new URL('./release-integrity.json', location.href).href);
         const cachedIntegrity = integrityCacheResponse ? await integrityCacheResponse.json().catch(() => null) : null;
@@ -135,7 +142,7 @@ try {
         ];
         const sdkCached = (await Promise.all(sdkUrls.map(async url => !!(await sdkCache.match(url))))).some(Boolean);
         const moduleCache = await caches.open('limo-modules-v1');
-        const core = await moduleCache.match(new URL('./src/limo-core.js?build=22401-offline-first-r1', location.href).href);
+        const core = await moduleCache.match(new URL('./src/limo-core.js?build=22402-ai-limits-referral-r1', location.href).href);
         const voice = await moduleCache.match(new URL('./src/limo-persian-tts.js?build=22401-offline-first-r1', location.href).href);
         const worker = await moduleCache.match(new URL('./src/limo-persian-tts-worker.js?build=22401-offline-first-r1', location.href).href);
         return {
@@ -156,15 +163,15 @@ try {
           integrityMismatches
         };
       });
-      check('2.24.1 deployed app assets match the release SHA-256 manifest',
+      check('2.24.2 deployed app assets match the release SHA-256 manifest',
         verifiedWorker.networkIntegrityEntries >= 21 && verifiedWorker.integrityMismatches.length === 0,
         JSON.stringify({entries:verifiedWorker.networkIntegrityEntries,mismatches:verifiedWorker.integrityMismatches}));
-      check('2.24.1 service worker activates with the core and local voice modules cached',
+      check('2.24.2 service worker activates with the core and local voice modules cached',
         verifiedWorker.active && verifiedWorker.appShellCache &&
-        verifiedWorker.integrityBuild === '22401-offline-first-r1' &&
+        verifiedWorker.integrityBuild === '22402-ai-limits-referral-r1' &&
         verifiedWorker.integrityEntries >= 21 && verifiedWorker.core && verifiedWorker.voice && verifiedWorker.worker,
         JSON.stringify({...verifiedWorker,workerConsole:pageConsoleMessages}));
-      check('2.24.1 Supabase SDK is stored locally for offline startup', verifiedWorker.sdkCached, JSON.stringify(verifiedWorker));
+      check('2.24.2 Supabase SDK is stored locally for offline startup', verifiedWorker.sdkCached, JSON.stringify(verifiedWorker));
       check('Limo AI action router is available after the app core boots', boot.assistantActionCount >= 25, String(boot.assistantActionCount));
       check('Limo AI exposes the profile photo picker action', boot.assistantHasAvatarPicker, String(boot.assistantHasAvatarPicker));
       const actionGuards = await page.evaluate(async () => {
@@ -342,7 +349,7 @@ try {
         splash: !!document.querySelector('#screen-splash.active'),
         controller: !!navigator.serviceWorker?.controller
       }));
-      check('2.24.1 installed app starts without an internet connection', offlineReady && offlineBoot.ready && offlineBoot.core && offlineBoot.auth && offlineBoot.controller,
+      check('2.24.2 installed app starts without an internet connection', offlineReady && offlineBoot.ready && offlineBoot.core && offlineBoot.auth && offlineBoot.controller,
         JSON.stringify(offlineBoot));
       await page.evaluate(() => {
         window.__limoReconnectProbe = 'alive';
@@ -357,7 +364,7 @@ try {
         core: !!window.LimoCore,
         ready: window.__limoBootReady === true
       }));
-      check('2.24.1 internet restoration wakes synchronization without reloading the app',
+      check('2.24.2 internet restoration wakes synchronization without reloading the app',
         reconnectWake && reconnectState.probe === 'alive' && reconnectState.core && reconnectState.ready,
         JSON.stringify({reconnectWake,reconnectState}));
 
