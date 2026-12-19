@@ -3,7 +3,7 @@
 // Final 2.24.1 regression includes deferred voice return and microphone recovery.
 // Voice defer/return path preserves an enabled mic without reopening the modal.
 // register() checks and installs the worker; do not call update() before its script URL is established.
-const RELEASE_BUILD_ID = '22401-offline-first-r1';
+const RELEASE_BUILD_ID = '22402-ai-limits-referral-r1';
 const RELEASE_INTEGRITY_SHA256 = '0836da64e7bf4f0aaf8d4928a4548278d0dba93703940e3fc7a5c804a8f044ca';
 const CACHE_NAME = 'limo-chat-v2.24.2-ai-limits-referral-r1';
 const STATIC_CACHE = 'limo-static-v1';
