@@ -1,0 +1,66 @@
+name: Telegram Web A source build
+
+on:
+  push:
+    branches:
+      - migration/telegram-web-a-supabase
+    paths:
+      - '.gitmodules'
+      - 'vendor/telegram-web-a'
+      - 'scripts/prepare-telegram-web-a.sh'
+      - '.github/workflows/telegram-web-a-source-build.yml'
+  pull_request:
+    paths:
+      - '.gitmodules'
+      - 'vendor/telegram-web-a'
+      - 'scripts/prepare-telegram-web-a.sh'
+      - '.github/workflows/telegram-web-a-source-build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-web-a-source-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-build:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'migration/telegram-web-a-supabase')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout LimoChat migration branch
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: Prepare exact upstream source without generated dist history
+        run: bash scripts/prepare-telegram-web-a.sh
+      - name: Set up Node.js 24.15
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+          cache: npm
+          cache-dependency-path: vendor/telegram-web-a/package-lock.json
+      - name: Set npm 12
+        run: npm install --global npm@12
+      - name: Install pinned Telegram Web A dependencies
+        working-directory: vendor/telegram-web-a
+        run: npm ci
+      - name: TypeScript, ESLint and CSS checks
+        working-directory: vendor/telegram-web-a
+        run: npm run check
+      - name: Upstream unit tests
+        working-directory: vendor/telegram-web-a
+        env:
+          APP_ENV: test
+        run: npm test
+      - name: Build Telegram Web A source in test mode without Telegram credentials
+        working-directory: vendor/telegram-web-a
+        env:
+          APP_ENV: test
+        run: npm run build:dev
+      - name: Verify the generated entry point exists
+        run: test -s vendor/telegram-web-a/dist/index.html
