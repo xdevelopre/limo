@@ -1,0 +1,62 @@
+name: Telegram Web K migration preview
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/build-telegram-web-k.mjs'
+      - '.github/workflows/telegram-web-k-preview.yml'
+      - 'TELEGRAM-WEB-K-MIGRATION.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-web-k:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout LimoChat migration branch
+        uses: actions/checkout@v4
+      - name: Checkout pinned Telegram Web K source
+        uses: actions/checkout@v4
+        with:
+          repository: TelegramOrg/Telegram-web-k
+          ref: 9d427e76a688569596e495ab43873bf05513c45e
+          path: webk-src
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.16.0
+      - name: Install dependencies
+        working-directory: webk-src
+        run: pnpm install --frozen-lockfile
+      - name: Apply LimoChat branding and Pages path
+        run: node scripts/build-telegram-web-k.mjs
+      - name: Build Web K
+        working-directory: webk-src
+        env:
+          VITE_API_ID: ${{ secrets.TELEGRAM_API_ID || '2496' }}
+          VITE_API_HASH: ${{ secrets.TELEGRAM_API_HASH || '8da85b0d5bfe62527e5b244c209159c3' }}
+          VITE_PUSH_SERVER_KEY: 'BHEbKOXt-GD8MCTTYiAYT3I5R4MB0epIE7Tbbymj1uR0xJRE_7m27eXTVAC_P19TeZnO9413lRz-0oZ87JRPKPM'
+          VITE_VERSION: '1.0.0-limo-preview'
+          VITE_VERSION_FULL: '1.0.0-limo-preview'
+          VITE_BUILD: '1'
+          VITE_LANG_PACK_VERSION: '1'
+        run: pnpm run build
+      - name: Verify static output
+        working-directory: webk-src
+        run: |
+          test -s dist/index.html
+          test -d dist/assets
+          grep -q 'LimoChat' dist/index.html
+          test -s dist/site.webmanifest
+      - name: Upload preview bundle (not production deployment)
+        uses: actions/upload-artifact@v4
+        with:
+          name: limochat-telegram-web-k-preview
+          path: webk-src/dist/
+          if-no-files-found: error
+          retention-days: 7
