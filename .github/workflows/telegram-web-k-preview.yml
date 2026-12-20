@@ -72,7 +72,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add telegram/
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git add telegram/ release-integrity.json sw.js
           if ! git diff --cached --quiet; then
             git commit -m "build: package LimoChat Telegram Web K preview"
             git push origin "HEAD:${GITHUB_REF_NAME}"
