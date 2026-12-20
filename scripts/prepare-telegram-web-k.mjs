@@ -30,7 +30,7 @@ await patch('index.html', '<html lang="en">', '<html lang="fa" dir="rtl">', 'ini
 await patch(
   'index.html',
   '<link rel="alternate icon" href="assets/img/favicon.ico?v=jw3mK7G9Ry" type="image/x-icon">',
-  '<link rel="alternate icon" href="assets/img/favicon.ico?v=jw3mK7G9Ry" type="image/x-icon">\n    <link rel="icon" type="image/svg+xml" href="../favicon.svg">\n    <link rel="apple-touch-icon" href="./limo-icon-192.png">',
+  '<link rel="alternate icon" href="assets/img/favicon.ico?v=jw3mK7G9Ry" type="image/x-icon">\n    <link rel="icon" type="image/svg+xml" href="./limo-favicon.svg">\n    <link rel="apple-touch-icon" href="./limo-icon-192.png">',
   'Limo icons'
 );
 
