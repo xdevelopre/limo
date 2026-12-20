@@ -1,0 +1,3 @@
+[submodule "vendor/telegram-web-k"]
+	path = vendor/telegram-web-k
+	url = https://github.com/TelegramOrg/Telegram-web-k.git
