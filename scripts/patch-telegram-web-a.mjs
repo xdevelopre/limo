@@ -85,4 +85,30 @@ for (const [from, to] of [
   const target = path.join(sourceRoot, 'public', to);
   if (fs.existsSync(source)) fs.copyFileSync(source, target);
 }
+
+patch('src/components/auth/Auth.scss', [
+  ['url("../../assets/telegram-logo.svg")', 'url("../../assets/limo-logo.svg")', 'LimoChat auth logo'],
+]);
+patch('src/components/common/UiLoader.tsx', [
+  ["import telegramLogoPath from '../../assets/telegram-logo.svg';", "import telegramLogoPath from '../../assets/limo-logo.svg';", 'LimoChat loading logo'],
+]);
+patch('src/components/auth/AuthPhoneNumber.tsx', [
+  [
+    `        <p className="note">{lang('StartText')}</p>`,
+    `        <p className="note">{lang('StartText')}</p>
+        <p className="limo-api-disclosure">
+          {lang.code.startsWith('fa')
+            ? 'لیموچت یک کلاینت مستقل است و برای اتصال از Telegram API استفاده می‌کند؛ محصول رسمی یا مورد تأیید تلگرام نیست.'
+            : lang.code.startsWith('ar')
+              ? 'ليموچات تطبيق مستقل يستخدم Telegram API للاتصال، وليس تطبيقاً رسمياً أو معتمداً من تيليجرام.'
+              : 'LimoChat is an independent client that uses the Telegram API. It is not an official or Telegram-endorsed app.'}
+        </p>`,
+    'Telegram API transparency notice',
+  ],
+]);
+const limoLogoSource = path.join(repoRoot, 'logo.svg');
+const limoLogoTarget = path.join(sourceRoot, 'src/assets/limo-logo.svg');
+if (!fs.existsSync(limoLogoSource)) throw new Error('LimoChat logo.svg is missing.');
+fs.copyFileSync(limoLogoSource, limoLogoTarget);
+
 console.log('Applied LimoChat identity and Apps-menu overlay to pinned Telegram Web A source.');
