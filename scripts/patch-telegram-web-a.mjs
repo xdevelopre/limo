@@ -101,7 +101,7 @@ patch('plugins/webManifest.ts', [
   ["const name = isProductionApp ? 'Telegram Web' : 'Telegram Web Beta';", "const name = 'LimoChat';", 'LimoChat web manifest name'],
   [
     "description: 'Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.',",
-    "description: 'LimoChat is an independent messaging client that uses Telegram API. It is not an official Telegram app.',",
+    "description: 'LimoChat is an independent Telegram API client, not an official Telegram app.',",
     'LimoChat web manifest description',
   ],
 ]);
