@@ -8,12 +8,14 @@ on:
       - '.gitmodules'
       - 'vendor/telegram-web-a'
       - 'scripts/prepare-telegram-web-a.sh'
+      - 'scripts/patch-telegram-web-a.mjs'
       - '.github/workflows/telegram-web-a-source-build.yml'
   pull_request:
     paths:
       - '.gitmodules'
       - 'vendor/telegram-web-a'
       - 'scripts/prepare-telegram-web-a.sh'
+      - 'scripts/patch-telegram-web-a.mjs'
       - '.github/workflows/telegram-web-a-source-build.yml'
 
 permissions:
