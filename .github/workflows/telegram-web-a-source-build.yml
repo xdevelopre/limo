@@ -10,13 +10,6 @@ on:
       - 'scripts/prepare-telegram-web-a.sh'
       - 'scripts/patch-telegram-web-a.mjs'
       - '.github/workflows/telegram-web-a-source-build.yml'
-  pull_request:
-    paths:
-      - '.gitmodules'
-      - 'vendor/telegram-web-a'
-      - 'scripts/prepare-telegram-web-a.sh'
-      - 'scripts/patch-telegram-web-a.mjs'
-      - '.github/workflows/telegram-web-a-source-build.yml'
   workflow_dispatch:
 
 permissions:
@@ -54,6 +47,10 @@ jobs:
           grep -q 'AppsPanel' vendor/telegram-web-a/src/components/left/main/LeftMain.tsx
           grep -q "APP_NAME = import.meta.env.TG_APP_NAME || 'LimoChat'" vendor/telegram-web-a/src/config.ts
           test -s vendor/telegram-web-a/public/icon-512x512.png
+          test -s vendor/telegram-web-a/src/assets/limo-logo.svg
+          grep -q 'limo-logo.svg' vendor/telegram-web-a/src/components/auth/Auth.scss
+          grep -q 'limo-logo.svg' vendor/telegram-web-a/src/components/common/UiLoader.tsx
+          grep -q 'کلاینت مستقل' vendor/telegram-web-a/src/components/auth/AuthPhoneNumber.tsx
       - name: Set up Node.js 24.15
         uses: actions/setup-node@v4
         with:
