@@ -121,6 +121,27 @@ jobs:
           assert.equal(fs.existsSync(dist + '/favicon.ico'), false, 'legacy Telegram favicon must be absent');
           console.log('LimoChat title, independent-client disclosure, PWA manifests and icons: PASS');
           NODE
+      - name: Include GPL license and corresponding-source notices in the bundle
+        working-directory: vendor/telegram-web-a
+        run: |
+          cp LICENSE dist/TELEGRAM-WEB-A-LICENSE.txt
+          cat > dist/THIRD_PARTY_NOTICES.txt <<'NOTICE'
+          LimoChat independent client
+          ---------------------------
+          This client is based on Telegram Web A version 13.0.7.
+          Upstream source: https://github.com/Ajaxy/telegram-tt
+          Upstream commit: ebbfd41d2f0836ab7667e011b20dcf4677ccf523
+          License: GPL-3.0-or-later
+          The complete upstream license is included in TELEGRAM-WEB-A-LICENSE.txt.
+
+          Corresponding source:
+          https://github.com/xdevelopre/limochat/tree/migration/telegram-web-a-supabase/vendor/telegram-web-a
+
+          LimoChat is an independent client using Telegram API. It is not an official
+          Telegram application and is not endorsed by Telegram.
+          NOTICE
+          test -s dist/TELEGRAM-WEB-A-LICENSE.txt
+          test -s dist/THIRD_PARTY_NOTICES.txt
       - name: Verify the generated entry point exists
         run: test -s vendor/telegram-web-a/dist/index.html
       - name: Upload Telegram-derived LimoChat preview build
