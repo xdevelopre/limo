@@ -1,0 +1,74 @@
+name: Telegram Web K standalone compile and Chromium validation
+
+on:
+  push:
+    branches:
+      - migration/telegram-web-k-limo-20261220
+    paths:
+      - '.github/workflows/telegram-web-k-compile-smoke.yml'
+      - 'scripts/validate-telegram-web-k.mjs'
+      - 'scripts/prepare-telegram-web-k.mjs'
+      - 'scripts/package-telegram-web-k.mjs'
+      - 'vendor/telegram-web-k'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-web-k-compile-smoke
+  cancel-in-progress: true
+
+jobs:
+  compile-and-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout LimoChat and pinned Telegram Web K source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.16.0
+
+      - name: Install pinned upstream dependencies
+        working-directory: vendor/telegram-web-k
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply LimoChat integration patch
+        run: node scripts/prepare-telegram-web-k.mjs vendor/telegram-web-k
+
+      - name: TypeScript and generated SCSS type validation
+        working-directory: vendor/telegram-web-k
+        run: pnpm run typecheck
+
+      - name: Generate upstream changelog
+        working-directory: vendor/telegram-web-k
+        run: pnpm run generate-changelog
+
+      - name: Build optimized Vite production app
+        working-directory: vendor/telegram-web-k
+        run: pnpm exec vite build
+
+      - name: Verify the production bundle
+        working-directory: vendor/telegram-web-k
+        run: pnpm run check-bundle
+
+      - name: Package static app under /telegram
+        run: node scripts/package-telegram-web-k.mjs
+
+      - name: Install Chromium
+        working-directory: vendor/telegram-web-k
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run desktop and mobile Chromium smoke tests
+        run: node scripts/validate-telegram-web-k.mjs
