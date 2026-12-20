@@ -1,0 +1,40 @@
+name: Refresh migration preview integrity
+
+on:
+  push:
+    branches:
+      - migration/telegram-web-a-supabase
+    paths:
+      - index.html
+      - manifest.json
+      - scripts/refresh-release-integrity.mjs
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: migration/telegram-web-a-supabase
+          persist-credentials: true
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Recompute release SHA-256 metadata
+        run: node scripts/refresh-release-integrity.mjs
+      - name: Commit refreshed integrity only when changed
+        run: |
+          if git diff --quiet -- release-integrity.json sw.js; then
+            echo "Release integrity is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release-integrity.json sw.js
+          git commit -m "chore: refresh release integrity for migration preview"
+          git push origin HEAD:migration/telegram-web-a-supabase
