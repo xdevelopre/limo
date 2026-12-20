@@ -77,16 +77,34 @@ write('src/components/left/apps/AppsPanel.scss', APP_PANEL_SCSS);
 const repoRoot = path.resolve(process.env.GITHUB_WORKSPACE || process.cwd());
 for (const [from, to] of [
   ['logo.svg', 'favicon.svg'],
+  ['logo.svg', 'favicon-unread.svg'],
+  ['logo.svg', 'icon-maskable-dev.svg'],
   ['icon-192.png', 'favicon-32x32.png'],
   ['icon-192.png', 'apple-touch-icon.png'],
+  ['icon-192.png', 'apple-touch-icon-dev.png'],
   ['icon-192.png', 'icon-192x192.png'],
+  ['icon-192.png', 'icon-dev-192x192.png'],
+  ['icon-192.png', 'icon-square-dev-192x192.png'],
   ['icon-512.png', 'icon-512x512.png'],
   ['icon-512.png', 'icon-maskable-512x512.png'],
+  ['icon-512.png', 'icon-dev-512x512.png'],
+  ['icon-512.png', 'icon-maskable-dev-512x512.png'],
+  ['icon-512.png', 'icon-square-dev-512x512.png'],
 ]) {
   const source = path.join(repoRoot, from);
   const target = path.join(sourceRoot, 'public', to);
   if (fs.existsSync(source)) fs.copyFileSync(source, target);
 }
+fs.rmSync(path.join(sourceRoot, 'public', 'favicon.ico'), { force: true });
+
+patch('plugins/webManifest.ts', [
+  ["const name = isProductionApp ? 'Telegram Web' : 'Telegram Web Beta';", "const name = 'LimoChat';", 'LimoChat web manifest name'],
+  [
+    "description: 'Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.',",
+    "description: 'LimoChat is an independent messaging client that uses Telegram API. It is not an official Telegram app.',",
+    'LimoChat web manifest description',
+  ],
+]);
 
 patch('src/components/auth/Auth.scss', [
   ['url("../../assets/telegram-logo.svg")', 'url("../../assets/limo-logo.svg")', 'LimoChat auth logo'],
