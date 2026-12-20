@@ -6,6 +6,10 @@ on:
       - migration/telegram-web-k-limo-20261220
     paths:
       - '.gitmodules'
+      - 'index.html'
+      - 'sw.js'
+      - 'release-integrity.json'
+      - 'tests/test-static.mjs'
       - 'vendor/telegram-web-k'
       - 'scripts/prepare-telegram-web-k.mjs'
       - 'scripts/package-telegram-web-k.mjs'
