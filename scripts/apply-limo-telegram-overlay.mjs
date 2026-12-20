@@ -103,12 +103,8 @@ replaceExactly(
 );
 replaceExactly(
   leftMainFile,
-  `            case LeftColumnContent.Contacts:
-              return <ContactList filter={contactsFilter} isActive={isActive} onReset={onReset} />;`,
-  `            // The old Contacts navigation slot is now the Limo Apps Center.
-            // Peer pickers used by new chats and group creation remain available.
-            case LeftColumnContent.Contacts:
-              return <LimoAppsCenter isActive={isActive} onReset={onReset} />;`,
+  "return <ContactList filter={contactsFilter} isActive={isActive} onReset={onReset} />;",
+  "return <LimoAppsCenter isActive={isActive} onReset={onReset} />;",
 );
 
 copyOverlay('src/components/left/main/LimoAppsCenter.tsx');
