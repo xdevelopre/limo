@@ -1,6 +1,12 @@
 name: Telegram Web K preview build
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/telegram-web-k-preview.yml"
+      - "scripts/patch-telegram-web-k.mjs"
+      - "MIGRATION-TELEGRAM-WEB-K.md"
   workflow_dispatch:
 
 permissions:
