@@ -1,4 +1,4 @@
-name: Telegram Web A source build
+name: Telegram Web A full upstream source build
 
 on:
   push:
