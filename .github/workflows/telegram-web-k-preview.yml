@@ -1,0 +1,73 @@
+name: Telegram Web K preview build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-web-k-preview
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout LimoChat migration tooling
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned Telegram Web K source
+        uses: actions/checkout@v4
+        with:
+          repository: TelegramOrg/Telegram-web-k
+          ref: 9d427e76a688569596e495ab43873bf05513c45e
+          path: telegram-web-k
+
+      - name: Validate Telegram API credentials
+        env:
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          if [ -z "$API_ID" ] || [ -z "$API_HASH" ]; then
+            echo "::error::Set TELEGRAM_API_ID and TELEGRAM_API_HASH in the repository Actions secrets before building the Telegram client."
+            exit 1
+          fi
+
+      - name: Apply LimoChat branding and Apps menu
+        run: node scripts/patch-telegram-web-k.mjs telegram-web-k
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.16.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+          cache: pnpm
+          cache-dependency-path: telegram-web-k/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: telegram-web-k
+        run: pnpm install --frozen-lockfile
+
+      - name: Run full upstream test, typecheck, and production build
+        working-directory: telegram-web-k
+        env:
+          VITE_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          VITE_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          VITE_PUSH_SERVER_KEY: ${{ secrets.TELEGRAM_PUSH_SERVER_KEY }}
+          VITE_VERSION: "1.0"
+          VITE_VERSION_FULL: "1.0.0-limo"
+          VITE_BUILD: "1"
+          VITE_LANG_PACK_VERSION: "1"
+        run: pnpm build
+
+      - name: Upload preview build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: limochat-telegram-web-k-preview
+          path: telegram-web-k/dist
+          if-no-files-found: error
+          retention-days: 7
