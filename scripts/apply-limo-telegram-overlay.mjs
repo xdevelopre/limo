@@ -103,11 +103,6 @@ replaceExactly(
 );
 replaceExactly(
   leftMainFile,
-  "  contactsFilter,\\n  shouldSkipTransition,",
-  "  shouldSkipTransition,",
-);
-replaceExactly(
-  leftMainFile,
   `            case LeftColumnContent.Contacts:
               return <ContactList filter={contactsFilter} isActive={isActive} onReset={onReset} />;`,
   `            // The old Contacts navigation slot is now the Limo Apps Center.
