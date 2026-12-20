@@ -123,7 +123,7 @@ const wrapStart = side.indexOf(wrapUserNameStart, botsStart);
 if (botsStart < 0 || wrapStart < 0 || !side.slice(botsStart, wrapStart).includes('attachMenuBotsButtons')) {
   throw new Error('Could not locate old root-level Mini App insertion block.');
 }
-side = side.slice(0, botsStart) + '        const buttons = filteredButtonsSliced.slice();\n\n' + side.slice(wrapStart);
+side = side.slice(0, botsStart) + '        const managers = bindManagersToSession(this.managers);\n        const buttons = filteredButtonsSliced.slice();\n\n' + side.slice(wrapStart);
 
 const oldSeparatorStart = "        const targetIdx = buttons.findIndex((btn) => btn.id === 'settings');";
 const accountRowsStart = '        const [accountNumbers, notificationsCount] = await Promise.all([';
