@@ -56,7 +56,7 @@ try {
       manifestName:manifest.name,
       hasMainColumns:!!document.getElementById('main-columns'),
       hasTelegramAppScript:[...document.scripts].some(s => s.type === 'module' || /index-.*\.js/.test(s.src)),
-      hasLimoIcon:!!document.querySelector('link[href="../favicon.svg"]')
+      hasLimoIcon:!!document.querySelector('link[href="./limo-favicon.svg"]')
     };
   });
   if (state.title !== 'LimoChat') throw new Error('Wrong page title: ' + state.title);
