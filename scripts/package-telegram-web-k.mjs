@@ -18,6 +18,8 @@ await fs.cp(path.join(telegramSource, 'dist'), out, {recursive: true});
 await fs.copyFile(path.join(root, 'icon-192.png'), path.join(out, 'limo-icon-192.png'));
 await fs.copyFile(path.join(root, 'icon-512.png'), path.join(out, 'limo-icon-512.png'));
 await fs.copyFile(path.join(root, 'favicon.svg'), path.join(out, 'limo-favicon.svg'));
+// Replace the bundled upstream mark used by the app shell with Limo's own logo.
+await fs.copyFile(path.join(root, 'logo.svg'), path.join(out, 'assets/img/logo.svg'));
 
 // The root LimoChat Apps screen now links to /telegram/. Keep the existing
 // integrity-pinned service worker valid for that small HTML-only change.
