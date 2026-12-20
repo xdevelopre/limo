@@ -64,7 +64,8 @@ try {
         hasMainColumns:!!document.getElementById('main-columns'),
         hasAppModule:[...document.scripts].some(script => script.type === 'module'),
         hasLimoFavicon:!!document.querySelector('link[href="./limo-favicon.svg"]'),
-        hasLimoLogo:!!document.querySelector('svg #logo')
+        hasLimoLogo:!!document.querySelector('svg #logo'),
+        hasLicenseLink:!!document.querySelector('a[href=\"./SOURCE-NOTICE.html\"]')
       };
     });
 
@@ -73,9 +74,11 @@ try {
     if (state.manifestStatus !== 200 || state.manifestName !== 'LimoChat' || state.scope !== './' || state.startUrl !== './') {
       throw new Error('PWA manifest is invalid for the nested path: ' + JSON.stringify(state));
     }
-    if (!state.hasMainColumns || !state.hasAppModule || !state.hasLimoFavicon || !state.hasLimoLogo) {
+    if (!state.hasMainColumns || !state.hasAppModule || !state.hasLimoFavicon || !state.hasLimoLogo || !state.hasLicenseLink) {
       throw new Error('Required Web K shell / Limo branding is missing: ' + JSON.stringify(state));
     }
+    await fs.access(path.join(root, 'LICENSE'));
+    await fs.access(path.join(root, 'SOURCE-NOTICE.html'));
     if (ownOriginFailures.length) throw new Error('Nested static file requests failed: ' + JSON.stringify(ownOriginFailures.slice(0,10)));
     if (pageErrors.length) throw new Error('Uncaught browser errors: ' + JSON.stringify(pageErrors.slice(0,10)));
 
