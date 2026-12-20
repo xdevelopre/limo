@@ -6,8 +6,8 @@ on:
       - migration/telegram-web-a-supabase
     paths:
       - '.gitmodules'
+      - 'vendor/telegram-web-a'
       - 'scripts/prepare-telegram-web-a.sh'
-      - 'scripts/patch-telegram-web-a.mjs'
       - 'scripts/patch-telegram-web-a.mjs'
       - '.github/workflows/telegram-web-a-source-build.yml'
   pull_request:
@@ -15,7 +15,6 @@ on:
       - '.gitmodules'
       - 'vendor/telegram-web-a'
       - 'scripts/prepare-telegram-web-a.sh'
-      - 'scripts/patch-telegram-web-a.mjs'
       - 'scripts/patch-telegram-web-a.mjs'
       - '.github/workflows/telegram-web-a-source-build.yml'
   workflow_dispatch:
@@ -49,9 +48,9 @@ jobs:
           test -s vendor/telegram-web-a/src/components/left/apps/AppsPanel.tsx
           test -s vendor/telegram-web-a/src/components/left/apps/AppsPanel.scss
           grep -q 'onSelectApps' vendor/telegram-web-a/src/components/left/main/LeftSideMenuItems.tsx
-grep -q 'LeftColumnContent.Apps' vendor/telegram-web-a/src/components/common/MainMenuDropdown.tsx
-grep -q 'LeftColumnContent.Apps' vendor/telegram-web-a/src/components/left/main/LeftMain.tsx
-grep -q 'برنامه‌ها' vendor/telegram-web-a/src/components/left/main/LeftSideMenuItems.tsx
+          grep -q 'LeftColumnContent.Apps' vendor/telegram-web-a/src/components/common/MainMenuDropdown.tsx
+          grep -q 'LeftColumnContent.Apps' vendor/telegram-web-a/src/components/left/main/LeftMain.tsx
+          grep -q 'برنامه‌ها' vendor/telegram-web-a/src/components/left/main/LeftSideMenuItems.tsx
           grep -q 'AppsPanel' vendor/telegram-web-a/src/components/left/main/LeftMain.tsx
           grep -q "APP_NAME = import.meta.env.TG_APP_NAME || 'LimoChat'" vendor/telegram-web-a/src/config.ts
           test -s vendor/telegram-web-a/public/icon-512x512.png
