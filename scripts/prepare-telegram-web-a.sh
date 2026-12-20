@@ -19,7 +19,7 @@ fi
 git -C "$SOURCE_DIR" remote set-url origin "$REPO_URL"
 git -C "$SOURCE_DIR" fetch --filter=blob:none --depth 1 origin "$PINNED_COMMIT"
 git -C "$SOURCE_DIR" sparse-checkout init --cone
-git -C "$SOURCE_DIR" sparse-checkout set src public plugins patches dev docs deploy
+git -C "$SOURCE_DIR" sparse-checkout set src public plugins patches dev docs deploy tests
 git -C "$SOURCE_DIR" checkout --detach "$PINNED_COMMIT"
 
 ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
