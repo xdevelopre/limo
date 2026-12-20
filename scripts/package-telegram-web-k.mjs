@@ -17,6 +17,7 @@ await fs.cp(path.join(telegramSource, 'public'), out, {recursive: true});
 await fs.cp(path.join(telegramSource, 'dist'), out, {recursive: true});
 await fs.copyFile(path.join(root, 'icon-192.png'), path.join(out, 'limo-icon-192.png'));
 await fs.copyFile(path.join(root, 'icon-512.png'), path.join(out, 'limo-icon-512.png'));
+await fs.copyFile(path.join(root, 'favicon.svg'), path.join(out, 'limo-favicon.svg'));
 
 // The root LimoChat Apps screen now links to /telegram/. Keep the existing
 // integrity-pinned service worker valid for that small HTML-only change.
@@ -41,12 +42,12 @@ await fs.writeFile(swPath, sw);
 
 const index = await fs.readFile(path.join(out, 'index.html'), 'utf8');
 if (!index.includes('<title>LimoChat</title>')) throw new Error('Packaged Web K index is missing the LimoChat title.');
-if (!index.includes('../favicon.svg')) throw new Error('Packaged Web K index is missing Limo favicon path.');
+if (!index.includes('./limo-favicon.svg')) throw new Error('Packaged Web K index is missing Limo favicon path.');
 const manifest = JSON.parse(await fs.readFile(path.join(out, 'site.webmanifest'), 'utf8'));
 if (manifest.name !== 'LimoChat' || manifest.scope !== './' || manifest.start_url !== './') {
   throw new Error('Packaged Web K PWA manifest did not retain the LimoChat name and relative path scope.');
 }
-for (const asset of ['index.html', 'site.webmanifest', 'sw.js', 'assets/img/logo.svg', 'limo-icon-192.png', 'limo-icon-512.png']) {
+for (const asset of ['index.html', 'site.webmanifest', 'sw.js', 'assets/img/logo.svg', 'limo-icon-192.png', 'limo-icon-512.png', 'limo-favicon.svg']) {
   await fs.access(path.join(out, asset));
 }
 console.log('PASS: packaged Telegram Web K into /telegram with relative GitHub Pages paths.');
