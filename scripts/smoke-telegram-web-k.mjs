@@ -55,7 +55,7 @@ try {
       manifestStatus:manifestResponse.status,
       manifestName:manifest.name,
       hasMainColumns:!!document.getElementById('main-columns'),
-      hasTelegramAppScript:[...document.scripts].some(s => s.type === 'module' || /index-.*\\.js/.test(s.src)),
+      hasTelegramAppScript:[...document.scripts].some(s => s.type === 'module' || /index-.*\.js/.test(s.src)),
       hasLimoIcon:!!document.querySelector('link[href="../favicon.svg"]')
     };
   });
