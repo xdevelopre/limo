@@ -1,0 +1,81 @@
+name: Telegram Web K Limo integration build
+
+on:
+  push:
+    branches:
+      - migration/telegram-web-k-limo-20261220
+    paths:
+      - '.gitmodules'
+      - 'vendor/telegram-web-k'
+      - 'scripts/prepare-telegram-web-k.mjs'
+      - 'scripts/package-telegram-web-k.mjs'
+      - 'scripts/smoke-telegram-web-k.mjs'
+      - '.github/workflows/telegram-web-k-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-web-k-limo-integration
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout LimoChat and Telegram Web K source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.16.0
+
+      - name: Install Telegram Web K dependencies
+        working-directory: vendor/telegram-web-k
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply LimoChat integration patch
+        run: node scripts/prepare-telegram-web-k.mjs vendor/telegram-web-k
+
+      - name: Build Telegram Web K production bundle
+        working-directory: vendor/telegram-web-k
+        env:
+          VITE_VERSION: '2.24.2'
+          VITE_VERSION_FULL: '2.24.2'
+          VITE_BUILD: '22420'
+        run: pnpm run build
+
+      - name: Package static app under /telegram
+        run: node scripts/package-telegram-web-k.mjs
+
+      - name: Install Chromium
+        working-directory: vendor/telegram-web-k
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Verify the built app in Chromium
+        run: node scripts/smoke-telegram-web-k.mjs
+
+      - name: Commit generated static app to integration branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add telegram/
+          if ! git diff --cached --quiet; then
+            git commit -m "build: package LimoChat Telegram Web K preview"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "Generated Telegram Web K bundle is already current."
+          fi
