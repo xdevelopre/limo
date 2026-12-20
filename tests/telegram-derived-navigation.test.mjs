@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const manifest = JSON.parse(fs.readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
 
 assert.match(html, /<title>LimoChat<\/title>/, 'LimoChat branding must remain the document title.');
+assert.equal(manifest.name, 'LimoChat', 'Installed PWA name must use LimoChat branding.');
+assert.equal(manifest.short_name, 'LimoChat', 'Installed PWA short name must use LimoChat branding.');
 assert.match(
   html,
   /<button class="icon-btn" aria-label="برنامه‌ها" title="برنامه‌ها" onclick="switchTab\('apps'\)"><i class="fa-solid fa-table-cells-large" aria-hidden="true"><\/i><\/button>/,
