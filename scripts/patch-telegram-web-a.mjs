@@ -126,4 +126,8 @@ const limoLogoTarget = path.join(sourceRoot, 'src/assets/limo-logo.svg');
 if (!fs.existsSync(limoLogoSource)) throw new Error('LimoChat logo.svg is missing.');
 fs.copyFileSync(limoLogoSource, limoLogoTarget);
 
+patch('vitest.config.ts', [
+  ["setupFiles: ['./tests/init.ts'],", "setupFiles: [],", 'remove ignored local-only unit test setup file'],
+]);
+
 console.log('Applied LimoChat identity and Apps-menu overlay to pinned Telegram Web A source.');
