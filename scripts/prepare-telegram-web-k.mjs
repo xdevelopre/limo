@@ -16,7 +16,7 @@ async function patch(file, before, after, label) {
 await patch(
   'vite.config.ts',
   "    title: 'Telegram Web',\n    description: 'Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.',\n    url: 'https://web.telegram.org/k/',\n    origin: 'https://web.telegram.org/'",
-  "    title: 'LimoChat',\n    description: 'LimoChat — پیام‌رسان لیمو با رابط مبتنی بر Telegram Web K.',\n    url: 'https://xdevelopre.github.io/limochat/telegram/',\n    origin: 'https://xdevelopre.github.io/'",
+  "    title: 'LimoChat',\n    description: 'LimoChat — پیام‌رسان لیمو با رابط مبتنی بر Telegram Web K.',\n    url: 'https://xdevelopre.github.io/limochat/telegram/',\n    origin: 'https://xdevelopre.github.io/limochat/telegram/'",
   'Limo metadata'
 );
 await patch('src/config/app.ts', "  langPackCode: 'en',", "  langPackCode: 'fa',", 'Persian default language');
