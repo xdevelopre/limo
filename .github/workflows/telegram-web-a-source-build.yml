@@ -105,8 +105,8 @@ jobs:
           assert.doesNotMatch(html, /favicon\.ico/);
           for (const file of ['site.webmanifest', 'site_apple.webmanifest']) {
             const manifest = JSON.parse(fs.readFileSync(dist + '/' + file, 'utf8'));
-            assert.equal(manifest.name, 'LimoChat', \`\${file} name\`);
-            assert.equal(manifest.short_name, 'LimoChat', \`\${file} short name\`);
+            assert.equal(manifest.name, 'LimoChat', file + ' name');
+            assert.equal(manifest.short_name, 'LimoChat', file + ' short name');
             assert.match(manifest.description, /independent messaging client that uses Telegram API/);
           }
           for (const [source, output] of [
@@ -116,7 +116,7 @@ jobs:
             ['../../icon-512.png', 'icon-maskable-dev-512x512.png'],
             ['../../logo.svg', 'favicon.svg'],
           ]) {
-            assert.equal(sha(source), sha(dist + '/' + output), \`\${output} must use LimoChat artwork\`);
+            assert.equal(sha(source), sha(dist + '/' + output), output + ' must use LimoChat artwork');
           }
           assert.equal(fs.existsSync(dist + '/favicon.ico'), false, 'legacy Telegram favicon must be absent');
           console.log('LimoChat title, independent-client disclosure, PWA manifests and icons: PASS');
