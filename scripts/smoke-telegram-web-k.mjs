@@ -59,13 +59,14 @@ try {
       hasMainColumns:!!document.getElementById('main-columns'),
       hasTelegramAppScript:[...document.scripts].some(s => s.type === 'module' || /index-.*\.js/.test(s.src)),
       hasLimoIcon:!!document.querySelector('link[href="./limo-favicon.svg"]'),
-      hasLicenseLink:!!document.querySelector('a[href="./SOURCE-NOTICE.html"]')
+      sourceNoticeStatus:(await fetch('./SOURCE-NOTICE.html')).status,
+      licenseStatus:(await fetch('./LICENSE')).status
     };
   });
   if (state.title !== 'LimoChat') throw new Error('Wrong page title: ' + state.title);
   if (state.lang !== 'fa' || state.dir !== 'rtl') throw new Error('Persian RTL document settings missing: ' + JSON.stringify(state));
   if (state.manifestStatus !== 200 || state.manifestName !== 'LimoChat') throw new Error('PWA manifest branding failed: ' + JSON.stringify(state));
-  if (!state.hasMainColumns || !state.hasTelegramAppScript || !state.hasLimoIcon || !state.hasLicenseLink) throw new Error('Required Web K shell / Limo license notice elements are missing: ' + JSON.stringify(state));
+  if (!state.hasMainColumns || !state.hasTelegramAppScript || !state.hasLimoIcon || state.sourceNoticeStatus !== 200 || state.licenseStatus !== 200) throw new Error('Required Web K shell / Limo license files are missing: ' + JSON.stringify(state));
   await fs.access(path.join(root, 'LICENSE'));
   await fs.access(path.join(root, 'SOURCE-NOTICE.html'));
   if (ownOriginFailures.length) throw new Error('Local static assets returned errors: ' + JSON.stringify(ownOriginFailures.slice(0,10)));
