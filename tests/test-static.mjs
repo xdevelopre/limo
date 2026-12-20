@@ -1007,6 +1007,7 @@ check('2.24.2 deployment identifier agrees with the active build metadata',read(
 const digest=createHash('sha256').update(integrityText).digest('hex');
 check('2.24.2 exact release integrity hash matches expected SHA-256 bytes',read('sw.js').includes("RELEASE_INTEGRITY_SHA256 = '"+digest+"'")&&integrityObj.buildId==='22402-ai-limits-referral-r1'&&integrityObj.release==='2.24.2');
 check('2.24.2 integrity file digests cover current HTML, core and referral code',integrityObj.files['./index.html']===createHash('sha256').update(read('index.html')).digest('hex')&&integrityObj.files['./src/limo-core.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-core.js')).digest('hex')&&integrityObj.files['./src/limo-v2.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-v2.js')).digest('hex'));
+check('LimoChat K nested Telegram preview bypasses root service-worker navigation cache',read('sw.js').includes("new URL('./telegram/', self.registration.scope).pathname")&&read('sw.js').includes('url.pathname.startsWith(telegramPreviewPath)'));
 
 const report = `LimoChat 2.24.2 full-project regression checks: ${pass} passed, ${fail} failed\n`+results.map(x=>`${x.ok?'PASS':'FAIL'} ${x.name}${x.detail?' — '+x.detail:''}`).join('\n')+'\n';
 fs.writeFileSync(path.join(root,'TEST-OUTPUT.txt'),report);console.log(report);if(fail)process.exit(1);
