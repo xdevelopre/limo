@@ -1,11 +1,21 @@
 name: Telegram Web A full upstream source build
 
 on:
+  push:
+    branches:
+      - migration/telegram-web-a-supabase
+    paths:
+      - '.gitmodules'
+      - 'scripts/prepare-telegram-web-a.sh'
+      - 'scripts/apply-limo-telegram-overlay.mjs'
+      - 'patches/telegram-web-a/**'
+      - '.github/workflows/telegram-web-a-source-build.yml'
   pull_request:
     paths:
       - '.gitmodules'
       - 'vendor/telegram-web-a'
       - 'scripts/prepare-telegram-web-a.sh'
+      - 'scripts/apply-limo-telegram-overlay.mjs'
       - 'patches/telegram-web-a/**'
       - '.github/workflows/telegram-web-a-source-build.yml'
   workflow_dispatch:
