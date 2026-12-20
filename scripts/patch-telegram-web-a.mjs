@@ -33,8 +33,9 @@ patch('src/config.ts', [
 ]);
 
 let html = read('index.html');
-html = html.replaceAll('Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.', 'LimoChat — پیام‌رسان امن، سریع و هوشمند');
+html = html.replaceAll('Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.', 'LimoChat is an independent messaging client that uses Telegram API. It is not an official Telegram app.');
 html = html.replaceAll('<h1>Telegram Web</h1>', '<h1>LimoChat</h1>');
+html = html.replaceAll('  <link rel="icon" href="./favicon.ico" sizes="32x32">', '');
 write('index.html', html);
 
 patch('src/types/index.ts', [
@@ -76,6 +77,7 @@ write('src/components/left/apps/AppsPanel.scss', APP_PANEL_SCSS);
 const repoRoot = path.resolve(process.env.GITHUB_WORKSPACE || process.cwd());
 for (const [from, to] of [
   ['logo.svg', 'favicon.svg'],
+  ['icon-192.png', 'favicon-32x32.png'],
   ['icon-192.png', 'apple-touch-icon.png'],
   ['icon-192.png', 'icon-192x192.png'],
   ['icon-512.png', 'icon-512x512.png'],
@@ -98,6 +100,11 @@ patch('src/components/common/UiLoader.tsx', [
   ["preloadImage(telegramLogoPath)", "preloadImage(limoLogoPath)", 'LimoChat loader image reference'],
 ]);
 patch('src/components/auth/AuthPhoneNumber.tsx', [
+  [
+    `        <h1>{lang('AuthTitle')}</h1>`,
+    `        <h1>LimoChat</h1>`,
+    'LimoChat authentication title',
+  ],
   [
     `        <p className="note">{lang('StartText')}</p>`,
     `        <p className="note">{lang('StartText')}</p>
