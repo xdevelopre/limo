@@ -85,10 +85,14 @@ const appsHandler = [
   '    });'
 ].join('\n');
 
-if (side.split(contactsHandler).length - 1 !== 1) {
-  throw new Error('Expected exactly one top-level Contacts handler in sidebar source.');
+const contactsHandlerIndex = side.indexOf(contactsHandler);
+if (contactsHandlerIndex < 0) {
+  throw new Error('Could not locate the top-level Contacts handler in sidebar source.');
 }
-side = side.replace(contactsHandler, appsHandler);
+// The source has a second onContactsClick in createNewChatsMenuOptions; keep
+// that one intact because it is still used to start a new private conversation.
+side = side.slice(0, contactsHandlerIndex) + appsHandler +
+  side.slice(contactsHandlerIndex + contactsHandler.length);
 
 const contactsMenu = [
   '    }, {',
