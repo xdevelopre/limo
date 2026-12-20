@@ -51,6 +51,9 @@ jobs:
           grep -q 'limo-logo.svg' vendor/telegram-web-a/src/components/auth/Auth.scss
           grep -q 'limo-logo.svg' vendor/telegram-web-a/src/components/common/UiLoader.tsx
           grep -q 'کلاینت مستقل' vendor/telegram-web-a/src/components/auth/AuthPhoneNumber.tsx
+          grep -q '<h1>LimoChat</h1>' vendor/telegram-web-a/src/components/auth/AuthPhoneNumber.tsx
+          grep -q 'independent messaging client that uses Telegram API' vendor/telegram-web-a/index.html
+          test -s vendor/telegram-web-a/tests/init.ts
       - name: Set up Node.js 24.15
         uses: actions/setup-node@v4
         with:
@@ -86,7 +89,7 @@ jobs:
           APP_NAME: LimoChat
           APP_TITLE: LimoChat
           BASE_URL: https://xdevelopre.github.io/limochat/
-        run: npm run build:dev
+        run: npx vite build --mode development
       - name: Verify the generated entry point exists
         run: test -s vendor/telegram-web-a/dist/index.html
       - name: Upload Telegram-derived LimoChat preview build
