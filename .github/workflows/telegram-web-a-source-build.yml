@@ -90,6 +90,37 @@ jobs:
           APP_TITLE: LimoChat
           BASE_URL: https://xdevelopre.github.io/limochat/
         run: npx vite build --mode development
+      - name: Verify generated LimoChat branding and PWA manifests
+        working-directory: vendor/telegram-web-a
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const assert = require('node:assert/strict');
+          const dist = 'dist';
+          const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          const html = fs.readFileSync(\`\${dist}/index.html\`, 'utf8');
+          assert.match(html, /<title>\s*LimoChat\s*<\/title>/);
+          assert.match(html, /independent messaging client that uses Telegram API/);
+          assert.doesNotMatch(html, /favicon\.ico/);
+          for (const file of ['site.webmanifest', 'site_apple.webmanifest']) {
+            const manifest = JSON.parse(fs.readFileSync(\`\${dist}/\${file}\`, 'utf8'));
+            assert.equal(manifest.name, 'LimoChat', \`\${file} name\`);
+            assert.equal(manifest.short_name, 'LimoChat', \`\${file} short name\`);
+            assert.match(manifest.description, /independent messaging client that uses Telegram API/);
+          }
+          for (const [source, output] of [
+            ['../../icon-192.png', 'icon-dev-192x192.png'],
+            ['../../icon-192.png', 'apple-touch-icon-dev.png'],
+            ['../../icon-512.png', 'icon-dev-512x512.png'],
+            ['../../icon-512.png', 'icon-maskable-dev-512x512.png'],
+            ['../../logo.svg', 'favicon.svg'],
+          ]) {
+            assert.equal(sha(source), sha(\`\${dist}/\${output}\`), \`\${output} must use LimoChat artwork\`);
+          }
+          assert.equal(fs.existsSync(\`\${dist}/favicon.ico\`), false, 'legacy Telegram favicon must be absent');
+          console.log('LimoChat title, independent-client disclosure, PWA manifests and icons: PASS');
+          NODE
       - name: Verify the generated entry point exists
         run: test -s vendor/telegram-web-a/dist/index.html
       - name: Upload Telegram-derived LimoChat preview build
