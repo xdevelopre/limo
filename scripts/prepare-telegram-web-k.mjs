@@ -150,3 +150,5 @@ for (const name of ['site.webmanifest', 'site_apple.webmanifest']) {
 console.log('PASS: LimoChat branding, Persian RTL and Mini App Apps submenu prepared.');
 
 // Build trigger: source is pinned by the vendor/telegram-web-k gitlink.
+
+// Rebuild the preview against the latest root LimoChat shell and integrity manifest.
