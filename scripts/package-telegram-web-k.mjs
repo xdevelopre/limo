@@ -49,7 +49,11 @@ const manifest = JSON.parse(await fs.readFile(path.join(out, 'site.webmanifest')
 if (manifest.name !== 'LimoChat' || manifest.scope !== './' || manifest.start_url !== './') {
   throw new Error('Packaged Web K PWA manifest did not retain the LimoChat name and relative path scope.');
 }
-for (const asset of ['index.html', 'site.webmanifest', 'sw.js', 'assets/img/logo.svg', 'limo-icon-192.png', 'limo-icon-512.png', 'limo-favicon.svg']) {
+for (const asset of ['index.html', 'site.webmanifest', 'assets/img/logo.svg', 'limo-icon-192.png', 'limo-icon-512.png', 'limo-favicon.svg']) {
   await fs.access(path.join(out, asset));
+}
+const outputFiles = await fs.readdir(out);
+if (!outputFiles.some(name => name === 'sw.js' || /^sw-[A-Za-z0-9_-]+\\.js$/.test(name))) {
+  throw new Error('Packaged Web K service-worker bundle is missing.');
 }
 console.log('PASS: packaged Telegram Web K into /telegram with relative GitHub Pages paths.');
