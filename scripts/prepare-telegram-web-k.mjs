@@ -23,7 +23,7 @@ await patch('src/config/app.ts', "  langPackCode: 'en',", "  langPackCode: 'fa',
 await patch(
   'src/config/app.ts',
   "return `Telegram Web${App.suffix} ${App.version} (${App.build})`;",
-  "return 'LimoChat ' + App.version + ' (' + App.build + ');",
+  "return 'LimoChat ' + App.version + ' (' + App.build + ')';",
   'in-app product name'
 );
 await patch('index.html', '<html lang="en">', '<html lang="fa" dir="rtl">', 'initial RTL document');
