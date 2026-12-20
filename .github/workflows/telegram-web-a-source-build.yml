@@ -6,7 +6,6 @@ on:
       - '.gitmodules'
       - 'vendor/telegram-web-a'
       - 'scripts/prepare-telegram-web-a.sh'
-      - 'scripts/patch-telegram-web-a.mjs'
       - 'patches/telegram-web-a/**'
       - '.github/workflows/telegram-web-a-source-build.yml'
   workflow_dispatch:
@@ -33,12 +32,16 @@ jobs:
           submodules: false
       - name: Prepare exact upstream source without generated dist history
         run: bash scripts/prepare-telegram-web-a.sh
-      - name: Verify the pinned upstream and Limo overlay outputs
+      - name: Apply the LimoChat product overlay
+        run: node scripts/apply-limo-telegram-overlay.mjs vendor/telegram-web-a
+      - name: Verify the exact upstream source and Limo overlay
         run: |
-          test -s vendor/telegram-web-a/src/components/left/apps/AppsPanel.tsx
-          test -s vendor/telegram-web-a/src/components/left/apps/AppsPanel.scss
-          grep -q 'main-menu-apps' vendor/telegram-web-a/src/components/left/main/LeftSideMenuItems.tsx
-          grep -q 'LeftColumnContent.Apps' vendor/telegram-web-a/src/components/left/main/LeftMain.tsx
+          test -s vendor/telegram-web-a/src/components/left/main/LimoAppsCenter.tsx
+          test -s vendor/telegram-web-a/src/components/left/main/LimoAppsCenter.scss
+          grep -q 'onSelectApps' vendor/telegram-web-a/src/components/left/main/LeftSideMenuItems.tsx
+          grep -q 'LimoAppsCenter' vendor/telegram-web-a/src/components/left/main/LeftMain.tsx
+          grep -q "APP_NAME = import.meta.env.TG_APP_NAME || 'LimoChat'" vendor/telegram-web-a/src/config.ts
+          test -s vendor/telegram-web-a/public/icon-512x512.png
       - name: Set up Node.js 24.15
         uses: actions/setup-node@v4
         with:
