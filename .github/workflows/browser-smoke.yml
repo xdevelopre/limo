@@ -13,6 +13,7 @@ on:
       - 'tests/browser-smoke.mjs'
       - '.github/workflows/browser-smoke.yml'
   workflow_dispatch:
+  pull_request:
 
 permissions:
   contents: read
@@ -41,6 +42,48 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: limo-chat-browser-smoke
+          path: browser-test-artifacts/
+          if-no-files-found: warn
+          retention-days: 7
+
+  migration-preview-smoke:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'migration/telegram-web-a-supabase'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: migration/telegram-web-a-supabase
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start local preview server
+        run: |
+          python3 -m http.server 8080 --bind 0.0.0.0 > /tmp/limo-preview-server.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://localhost:8080/index.html > /dev/null; then
+              echo "Local preview is ready."
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/limo-preview-server.log
+          exit 1
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium and OS dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Test migration preview in desktop and mobile Chromium
+        env:
+          LIMO_TEST_URL: http://localhost:8080/
+        run: node tests/browser-smoke.mjs
+      - name: Upload migration preview screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: limo-chat-telegram-migration-browser-smoke
           path: browser-test-artifacts/
           if-no-files-found: warn
           retention-days: 7
