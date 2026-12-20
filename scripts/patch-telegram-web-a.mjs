@@ -90,7 +90,11 @@ patch('src/components/auth/Auth.scss', [
   ['url("../../assets/telegram-logo.svg")', 'url("../../assets/limo-logo.svg")', 'LimoChat auth logo'],
 ]);
 patch('src/components/common/UiLoader.tsx', [
-  ["import telegramLogoPath from '../../assets/telegram-logo.svg';", "import limoLogoPath from '../../assets/limo-logo.svg';", 'LimoChat loading logo'],
+  [
+    "import starIconPath from '../../assets/icons/star/star.webp';\nimport monkeyPath from '../../assets/monkey.svg';\nimport telegramLogoPath from '../../assets/telegram-logo.svg';\nimport pausePreviewPath from '../../assets/tgs-previews/Pause.svg';\nimport playPreviewPath from '../../assets/tgs-previews/Play.svg';\nimport lockPreviewPath from '../../assets/tgs-previews/settings/Lock.avif';",
+    "import starIconPath from '../../assets/icons/star/star.webp';\nimport limoLogoPath from '../../assets/limo-logo.svg';\nimport monkeyPath from '../../assets/monkey.svg';\nimport pausePreviewPath from '../../assets/tgs-previews/Pause.svg';\nimport playPreviewPath from '../../assets/tgs-previews/Play.svg';\nimport lockPreviewPath from '../../assets/tgs-previews/settings/Lock.avif';",
+    'sort LimoChat loader asset imports',
+  ],
   ["preloadImage(telegramLogoPath)", "preloadImage(limoLogoPath)", 'LimoChat loader image reference'],
 ]);
 patch('src/components/auth/AuthPhoneNumber.tsx', [
