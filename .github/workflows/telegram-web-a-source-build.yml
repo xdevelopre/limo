@@ -57,10 +57,13 @@ jobs:
         env:
           APP_ENV: test
         run: npm test
-      - name: Build Telegram Web A source in test mode without Telegram credentials
+      - name: Build LimoChat Telegram-derived client in test backend mode
         working-directory: vendor/telegram-web-a
         env:
           APP_ENV: test
+          APP_NAME: LimoChat
+          APP_TITLE: LimoChat
+          BASE_URL: https://xdevelopre.github.io/limochat/
         run: npm run build:dev
       - name: Verify the generated entry point exists
         run: test -s vendor/telegram-web-a/dist/index.html
