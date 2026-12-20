@@ -1,7 +1,9 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import {chromium} from 'playwright';
+import {createRequire} from 'node:module';
+const requireFromTelegramWebK = createRequire(path.resolve('vendor/telegram-web-k/package.json'));
+const {chromium} = requireFromTelegramWebK('playwright');
 
 const root = path.resolve('telegram');
 const mime = {
