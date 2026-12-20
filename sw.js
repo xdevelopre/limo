@@ -148,6 +148,11 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // Telegram Web K lives under a nested scope with its own hashed service worker.
+  // Never let LimoChat's root navigation cache store /telegram pages as ./index.html.
+  const telegramPreviewPath = new URL('./telegram/', self.registration.scope).pathname;
+  if (url.origin === self.location.origin &&
+      (url.pathname === telegramPreviewPath.slice(0, -1) || url.pathname.startsWith(telegramPreviewPath))) return;
 
   if (url.origin !== self.location.origin) {
     if (!STATIC_HOSTS.has(url.hostname)) return;
