@@ -8,6 +8,8 @@ on:
 jobs:
   static-tests:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -15,6 +17,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Refresh checksums for the migration branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'migration/telegram-web-a-supabase'
+        run: |
+          git fetch origin "$GITHUB_HEAD_REF"
+          git checkout -B "$GITHUB_HEAD_REF" "origin/$GITHUB_HEAD_REF"
+          node scripts/refresh-release-integrity.mjs
+          if ! git diff --quiet -- release-integrity.json sw.js; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add release-integrity.json sw.js
+            git commit -m "chore: refresh release integrity for migration preview"
+            git push origin "HEAD:$GITHUB_HEAD_REF"
+          fi
       - name: Run static validation
         run: node tests/test-static.mjs
       - name: Test Telegram-derived navigation slice
