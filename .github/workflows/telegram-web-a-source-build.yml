@@ -70,6 +70,7 @@ jobs:
             src/components/common/UiLoader.tsx \
             src/components/left/apps/AppsPanel.tsx \
             src/components/left/main/LeftMain.tsx
+          npx stylelint --fix src/components/left/apps/AppsPanel.scss
       - name: TypeScript, ESLint and CSS checks
         working-directory: vendor/telegram-web-a
         run: npm run check
