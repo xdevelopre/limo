@@ -8,6 +8,8 @@ on:
       - '.gitmodules'
       - 'vendor/telegram-web-a'
       - 'scripts/prepare-telegram-web-a.sh'
+      - 'scripts/apply-limo-telegram-overlay.mjs'
+      - 'patches/telegram-web-a/**'
       - 'scripts/patch-telegram-web-a.mjs'
       - '.github/workflows/telegram-web-a-source-build.yml'
   pull_request:
@@ -40,6 +42,8 @@ jobs:
           submodules: false
       - name: Prepare exact upstream source without generated dist history
         run: bash scripts/prepare-telegram-web-a.sh
+      - name: Apply versioned LimoChat overlay to the pinned Telegram source
+        run: node scripts/apply-limo-telegram-overlay.mjs
       - name: Set up Node.js 24.15
         uses: actions/setup-node@v4
         with:
