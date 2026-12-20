@@ -142,6 +142,110 @@ jobs:
           NOTICE
           test -s dist/TELEGRAM-WEB-A-LICENSE.txt
           test -s dist/THIRD_PARTY_NOTICES.txt
+      - name: Install Playwright for preview smoke
+        working-directory: vendor/telegram-web-a
+        run: npm install --no-save --no-audit --no-fund playwright
+      - name: Install Chromium for preview smoke
+        working-directory: vendor/telegram-web-a
+        run: npx playwright install --with-deps chromium
+      - name: Start the built LimoChat preview server
+        working-directory: vendor/telegram-web-a
+        run: |
+          nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/limochat-preview.log 2>&1 &
+          for attempt in $(seq 1 40); do
+            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then
+              echo "Telegram-derived LimoChat preview is serving."
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/limochat-preview.log
+          exit 1
+      - name: Smoke-test built LimoChat in desktop and mobile Chromium
+        working-directory: vendor/telegram-web-a
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import { chromium } from 'playwright';
+
+          const browser = await chromium.launch({ headless: true });
+          const failures = [];
+          const scenarios = [
+            { name: 'desktop', width: 1440, height: 900, mobile: false },
+            { name: 'mobile', width: 390, height: 844, mobile: true },
+          ];
+
+          try {
+            for (const scenario of scenarios) {
+              const context = await browser.newContext({
+                viewport: { width: scenario.width, height: scenario.height },
+                isMobile: scenario.mobile,
+                hasTouch: scenario.mobile,
+                deviceScaleFactor: scenario.mobile ? 2 : 1,
+                serviceWorkers: 'allow',
+              });
+              const page = await context.newPage();
+              page.on('pageerror', (error) => failures.push(scenario.name + ' page error: ' + error.message));
+
+              const response = await page.goto('http://127.0.0.1:4173/', {
+                waitUntil: 'domcontentloaded',
+                timeout: 60000,
+              });
+              assert.equal(response?.status(), 200, scenario.name + ' HTTP response');
+              await page.waitForFunction(
+                () => document.title.trim() === 'LimoChat' && document.getElementById('root'),
+                { timeout: 30000 },
+              );
+
+              const state = await page.evaluate(async () => {
+                const root = document.getElementById('root');
+                const manifestUrl = document.querySelector('link[rel="manifest"]')?.href;
+                const manifestResponse = manifestUrl ? await fetch(manifestUrl) : null;
+                const manifest = manifestResponse?.ok ? await manifestResponse.json() : null;
+                return {
+                  title: document.title.trim(),
+                  root: !!root,
+                  rootHeight: root ? Math.round(root.getBoundingClientRect().height) : 0,
+                  manifestOk: manifestResponse?.ok === true,
+                  manifestName: manifest?.name || '',
+                  manifestShortName: manifest?.short_name || '',
+                  horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 12,
+                  scriptLoaded: performance.getEntriesByType('resource')
+                    .some((entry) => entry.name.includes('/assets/index-') && entry.name.endsWith('.js')),
+                };
+              });
+
+              assert.equal(state.title, 'LimoChat', scenario.name + ' document title');
+              assert.equal(state.root, true, scenario.name + ' application root');
+              assert.ok(state.rootHeight >= scenario.height - 8, scenario.name + ' application canvas height');
+              assert.equal(state.manifestOk, true, scenario.name + ' manifest response');
+              assert.equal(state.manifestName, 'LimoChat', scenario.name + ' manifest name');
+              assert.equal(state.manifestShortName, 'LimoChat', scenario.name + ' manifest short name');
+              assert.equal(state.horizontalOverflow, false, scenario.name + ' no horizontal overflow');
+              assert.equal(state.scriptLoaded, true, scenario.name + ' app JS loaded');
+
+              fs.mkdirSync('preview-smoke-artifacts', { recursive: true });
+              await page.screenshot({
+                path: 'preview-smoke-artifacts/' + scenario.name + '.png',
+                fullPage: true,
+              });
+              console.log('PASS ' + scenario.name + ': ' + JSON.stringify(state));
+              await context.close();
+            }
+            assert.deepEqual(failures, [], 'Uncaught browser runtime errors');
+          } finally {
+            await browser.close();
+          }
+          NODE
+      - name: Upload browser preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: limochat-telegram-web-a-browser-smoke
+          path: vendor/telegram-web-a/preview-smoke-artifacts/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Verify the generated entry point exists
         run: test -s vendor/telegram-web-a/dist/index.html
       - name: Upload Telegram-derived LimoChat preview build
