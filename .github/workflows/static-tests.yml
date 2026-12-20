@@ -17,3 +17,5 @@ jobs:
           node-version: 22
       - name: Run static validation
         run: node tests/test-static.mjs
+      - name: Test Telegram-derived navigation slice
+        run: node tests/telegram-derived-navigation.test.mjs
