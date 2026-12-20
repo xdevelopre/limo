@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-// This deterministic helper runs only on the migration preview branch.\nconst manifestPath = 'release-integrity.json';
+// This deterministic helper runs only on the migration preview branch.
+const manifestPath = 'release-integrity.json';
 const workerPath = 'sw.js';
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 
