@@ -55,7 +55,7 @@ jobs:
 
       - name: Install the exact upstream dependencies
         working-directory: vendor/telegram-web-a
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Run upstream TypeScript, ESLint and CSS checks
         working-directory: vendor/telegram-web-a
