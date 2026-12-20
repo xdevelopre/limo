@@ -29,8 +29,13 @@ await patch(
 await patch('index.html', '<html lang="en">', '<html lang="fa" dir="rtl">', 'initial RTL document');
 await patch(
   'index.html',
-  '<link rel="alternate icon" href="assets/img/favicon.ico?v=jw3mK7G9Ry" type="image/x-icon">',
-  '<link rel="alternate icon" href="assets/img/favicon.ico?v=jw3mK7G9Ry" type="image/x-icon">\n    <link rel="icon" type="image/svg+xml" href="./limo-favicon.svg">\n    <link rel="apple-touch-icon" href="./limo-icon-192.png">',
+  `    <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=jw3mK7G9Ry">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16x16.png?v=jw3mK7G9Ry">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32x32.png?v=jw3mK7G9Ry">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/img/android-chrome-192x192.png?v=jw3mK7G9Ry">
+    <link rel="alternate icon" href="assets/img/favicon.ico?v=jw3mK7G9Ry" type="image/x-icon">`,
+  `    <link rel="icon" type="image/svg+xml" href="./limo-favicon.svg">
+    <link rel="apple-touch-icon" href="./limo-icon-192.png">`,
   'Limo icons'
 );
 
