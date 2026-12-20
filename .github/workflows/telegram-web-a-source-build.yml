@@ -195,6 +195,7 @@ jobs:
               assert.equal(response?.status(), 200, scenario.name + ' HTTP response');
               await page.waitForFunction(
                 () => document.title.trim() === 'LimoChat' && document.getElementById('root'),
+                null,
                 { timeout: 30000 },
               );
 
