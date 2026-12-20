@@ -7,7 +7,7 @@ This branch vendors the upstream Telegram Web K source as a pinned Git submodule
 - License: GPL-3.0; the upstream LICENSE and copyright notices are retained.
 - Output path: `/telegram/`; the existing LimoChat root site and Supabase project are not overwritten by this preview build.
 
-The preparation script applies a repeatable patch: LimoChat branding, Persian RTL startup, and an Apps submenu that lists Telegram Mini Apps whose bots permit display in the side menu. The upstream Contacts screen remains in the source for contact-selection flows elsewhere in Telegram Web K.
+The preparation script applies a repeatable patch: LimoChat branding, Persian RTL startup, and an Apps submenu that lists Telegram Mini Apps whose bots permit display in the side menu. Settings contains a visible GPL source notice; the static package includes the pinned upstream LICENSE and a Persian source-attribution page. The upstream Contacts screen remains in the source for contact-selection flows elsewhere in Telegram Web K.
 
 ## Important backend boundary
 
