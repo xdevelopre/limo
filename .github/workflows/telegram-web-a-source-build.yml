@@ -64,7 +64,7 @@ jobs:
         run: npm install --global npm@12
       - name: Install pinned Telegram Web A dependencies
         working-directory: vendor/telegram-web-a
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
       - name: TypeScript, ESLint and CSS checks
         working-directory: vendor/telegram-web-a
         run: npm run check
