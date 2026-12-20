@@ -15,6 +15,8 @@ await fs.mkdir(out, {recursive: true});
 await fs.cp(path.join(telegramSource, 'public'), out, {recursive: true});
 
 await fs.cp(path.join(telegramSource, 'dist'), out, {recursive: true});
+await fs.copyFile(path.join(root, 'icon-192.png'), path.join(out, 'limo-icon-192.png'));
+await fs.copyFile(path.join(root, 'icon-512.png'), path.join(out, 'limo-icon-512.png'));
 
 // The root LimoChat Apps screen now links to /telegram/. Keep the existing
 // integrity-pinned service worker valid for that small HTML-only change.
@@ -44,7 +46,7 @@ const manifest = JSON.parse(await fs.readFile(path.join(out, 'site.webmanifest')
 if (manifest.name !== 'LimoChat' || manifest.scope !== './' || manifest.start_url !== './') {
   throw new Error('Packaged Web K PWA manifest did not retain the LimoChat name and relative path scope.');
 }
-for (const asset of ['index.html', 'site.webmanifest', 'sw.js', 'assets/img/logo.svg']) {
+for (const asset of ['index.html', 'site.webmanifest', 'sw.js', 'assets/img/logo.svg', 'limo-icon-192.png', 'limo-icon-512.png']) {
   await fs.access(path.join(out, asset));
 }
 console.log('PASS: packaged Telegram Web K into /telegram with relative GitHub Pages paths.');
