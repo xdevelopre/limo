@@ -43,4 +43,3 @@ if (!fs.existsSync(path.join(root, 'LICENSE'))) throw new Error('Upstream LICENS
 console.log(`Prepared Telegram Web A ${pkg.version} at ${process.env.TELEGRAM_WEB_A_COMMIT || 'pinned commit'}.`);
 NODE
 
-node scripts/patch-telegram-web-a.mjs "$SOURCE_DIR"
