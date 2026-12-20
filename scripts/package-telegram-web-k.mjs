@@ -28,7 +28,7 @@ if (integrity.files['./'] === undefined || integrity.files['./index.html'] === u
 }
 integrity.files['./'] = indexHash;
 integrity.files['./index.html'] = indexHash;
-const integrityBytes = Buffer.from(JSON.stringify(integrity, null, 2) + '\\n');
+const integrityBytes = Buffer.from(JSON.stringify(integrity, null, 2) + '\n');
 await fs.writeFile(integrityPath, integrityBytes);
 const swPath = path.join(root, 'sw.js');
 let sw = await fs.readFile(swPath, 'utf8');
