@@ -23,7 +23,7 @@ await patch('src/config/app.ts', "  langPackCode: 'en',", "  langPackCode: 'fa',
 await patch(
   'src/config/app.ts',
   "return `Telegram Web${App.suffix} ${App.version} (${App.build})`;",
-  "return 'LimoChat ' + App.version + ' (' + App.build + ')';",
+  "return 'LimoChat ' + App.version + ' (' + App.build + ') · GPL-3.0';",
   'in-app product name'
 );
 await patch('index.html', '<html lang="en">', '<html lang="fa" dir="rtl">', 'initial RTL document');
@@ -152,7 +152,21 @@ for (const name of ['site.webmanifest', 'site_apple.webmanifest']) {
   await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 }
 
-console.log('PASS: LimoChat branding, Persian RTL and Mini App Apps submenu prepared.');
+
+await patch(
+  'src/components/sidebarLeft/tabs/settings.tsx',
+  "      </button>\n    </>",
+  "      </button>\n      <a class={styles.license} href=\"./SOURCE-NOTICE.html\" target=\"_blank\" rel=\"noopener noreferrer\">\n        نسخهٔ تغییر‌یافته توسط LimoChat · GPL-3.0 · منبع و مجوز\n      </a>\n    </>",
+  'visible GPL source notice in Settings'
+);
+await patch(
+  'src/components/sidebarLeft/tabs/settings.module.scss',
+  `.versionOn {\n  color: var(--primary-color);\n}\n`,
+  `.versionOn {\n  color: var(--primary-color);\n}\n\n.license {\n  display: block;\n  width: fit-content;\n  max-width: 100%;\n  margin: -.9rem auto .5rem;\n  padding: .2rem .75rem .75rem;\n  color: var(--secondary-text-color);\n  font-size: 11px;\n  line-height: 1.5;\n  text-align: center;\n  text-decoration: underline;\n}\n`,
+  'visible GPL source notice styles'
+);
+
+console.log('PASS: LimoChat branding, Persian RTL, Apps submenu and GPL notice prepared.');
 
 // Build trigger: source is pinned by the vendor/telegram-web-k gitlink.
 
