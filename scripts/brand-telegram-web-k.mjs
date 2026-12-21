@@ -35,8 +35,8 @@ write(manifestPath, manifest);
 const htmlPath = 'index.html';
 let html = required(htmlPath, /<head>/, 'HTML head');
 html = html.replace(/<meta name="theme-color" content="#ffffff">/, '<meta name="theme-color" content="#79c83d">');
-html = html.replace('</head>', '  <link rel="icon" type="image/svg+xml" href="./limo-logo.svg">\\n</head>');
-html = html.replace('</head>', '  <link rel="stylesheet" href="./limo-brand.css">\\n</head>');
+html = html.replace('</head>', '  <link rel="icon" type="image/svg+xml" href="./limo-logo.svg">\n</head>');
+html = html.replace('</head>', '  <link rel="stylesheet" href="./limo-brand.css">\n</head>');
 write(htmlPath, html);
 
 const manifestIcons = manifest.match(/"icons"\s*:\s*\[[\s\S]*?\]/);
