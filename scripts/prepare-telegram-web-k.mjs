@@ -16,14 +16,14 @@ async function patch(file, before, after, label) {
 await patch(
   'vite.config.ts',
   "    title: 'Telegram Web',\n    description: 'Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.',\n    url: 'https://web.telegram.org/k/',\n    origin: 'https://web.telegram.org/'",
-  "    title: 'LimoChat',\n    description: 'LimoChat — پیام‌رسان لیمو با رابط مبتنی بر Telegram Web K.',\n    url: 'https://xdevelopre.github.io/limochat/telegram/',\n    origin: 'https://xdevelopre.github.io/limochat/telegram/'",
+  "    title: 'LimoChat',\n    description: 'LimoChat — پیام‌رسان فارسی با گفتگو، تماس و برنامه‌های کوچک.',\n    url: 'https://xdevelopre.github.io/limochat/telegram/',\n    origin: 'https://xdevelopre.github.io'",
   'Limo metadata'
 );
 await patch('src/config/app.ts', "  langPackCode: 'en',", "  langPackCode: 'fa',", 'Persian default language');
 await patch(
   'src/config/app.ts',
   "return `Telegram Web${App.suffix} ${App.version} (${App.build})`;",
-  "return 'LimoChat ' + App.version + ' (' + App.build + ') · GPL-3.0';",
+  "return 'LimoChat ' + App.version + ' (' + App.build + ')';",
   'in-app product name'
 );
 await patch('index.html', '<html lang="en">', '<html lang="fa" dir="rtl">', 'initial RTL document');
@@ -39,6 +39,37 @@ await patch(
   'Limo icons'
 );
 
+
+await patch('index.html', '<meta name="theme-color" content="#ffffff">', '<meta name="theme-color" content="#84c834">', 'Limo browser theme color');
+await patch('index.html', '<meta name="msapplication-TileColor" content="#2d89ef">', '<meta name="msapplication-TileColor" content="#84c834">', 'Limo tile color');
+
+// Replace Telegram's paper-plane symbol without changing the #logo ID used by UI components.
+const sourceIndexPath = path.join(root, 'index.html');
+let sourceIndex = await fs.readFile(sourceIndexPath, 'utf8');
+const logoPattern = /<path id="logo"[^>]*\/>/g;
+const logoMatches = sourceIndex.match(logoPattern) || [];
+if(logoMatches.length !== 1) throw new Error('Expected exactly one upstream logo symbol; found ' + logoMatches.length);
+const limoLogo = '<g id="logo"><path fill="#84c834" d="M80 8C40.2 8 8 36.2 8 72.8c0 23.2 13.2 43.3 34.8 55.1l-6.1 24.7 29.8-15.5c4.4.8 8.9 1.2 13.5 1.2 39.8 0 72-28.2 72-65.5S119.8 8 80 8Z"/><path fill="#fff" d="M45 52h12v46H45zm20 0h12v8c4-6 9-9 16-9 8 0 13 4 16 11 4-7 11-11 19-11 12 0 19 8 19 22v25h-12V77c0-9-3-14-10-14-8 0-13 6-13 15v20H90V77c0-9-3-14-10-14-8 0-13 6-13 15v20H55V52z" transform="translate(-13 -4) scale(.8)"/></g>';
+sourceIndex = sourceIndex.replace(logoPattern, limoLogo);
+await fs.writeFile(sourceIndexPath, sourceIndex);
+
+// Keep the MTProto transport suffix 'K' and upstream server endpoints unchanged.
+await patch(
+  'src/config/state.ts',
+  "    base_theme: {_: 'baseThemeDay'},\n    accent_color: 0x2D7ED5,\n    message_colors: [0x2D7ED5],",
+  "    base_theme: {_: 'baseThemeDay'},\n    accent_color: 0x78C52B,\n    message_colors: [0xA7EF45, 0x82D43A],",
+  'Limo white-green default theme'
+);
+await patch(
+  'src/config/state.ts',
+  '        background_color: 0xb1e0fa,\n        second_background_color: 0x82b0d8,\n        third_background_color: 0xa0d8e8,\n        fourth_background_color: 0xe5f0f8',
+  '        background_color: 0xf5f9f0,\n        second_background_color: 0xe8f2df,\n        third_background_color: 0xf9fcf6,\n        fourth_background_color: 0xeaf5e2',
+  'Limo pale green wallpaper'
+);
+await patch('src/config/state.ts', "  baseThemeDay: 'hsla(210, 67.741935%, 50.588235%, .4)'", "  baseThemeDay: 'hsla(92, 61%, 48%, .35)'", 'Limo highlight color');
+await patch('src/config/state.ts', "  theme: 'system',", "  theme: 'light',", 'Limo default white theme');
+await patch('src/config/state.ts', "    light: 'day'", "    light: 'light'", 'Limo light theme variant');
+
 const sidePath = path.join(root, 'src/components/sidebarLeft/index.ts');
 let side = await fs.readFile(sidePath, 'utf8');
 
@@ -52,7 +83,7 @@ const contactsHandler = [
 const appsHandler = [
   '    const appsSubmenu = createSubmenuTrigger({',
   '      options: {',
-  "        regularText: 'Apps',",
+  "        regularText: 'برنامه‌های لیمو',",
   "        icon: 'apps',",
   '        separator: true',
   '      },',
@@ -80,7 +111,7 @@ const appsHandler = [
   '          return ButtonMenu({',
   '            buttons: [{',
   "              icon: 'apps',",
-  "              regularText: 'هنوز برنامه‌ای به منوی کناری اضافه نشده است',",
+  "              regularText: 'برای نمایش برنامه‌ها، یک ربات سازگار را به منوی برنامه‌های کناری اضافه کنید.',",
   '              onClick: noop',
   '            }]',
   '          });',
@@ -143,7 +174,9 @@ for (const name of ['site.webmanifest', 'site_apple.webmanifest']) {
   manifest.id = './';
   manifest.start_url = './';
   manifest.scope = './';
-  manifest.description = 'LimoChat — پیام‌رسان لیمو با رابط مبتنی بر Telegram Web K.';
+  manifest.description = 'LimoChat — پیام‌رسان فارسی با گفتگو، تماس و برنامه‌های کوچک.';
+  manifest.theme_color = '#84c834';
+  manifest.background_color = '#f5f9f0';
   delete manifest.scope_extensions;
   manifest.icons = [
     {src: './limo-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable'},
@@ -166,7 +199,79 @@ await patch(
   'visible GPL source notice styles'
 );
 
-console.log('PASS: LimoChat branding, Persian RTL, Apps submenu and GPL notice prepared.');
+
+await patch(
+  'src/tests/appStickersManagerServerSearch.test.ts',
+  "lang_code: ['ru', 'en'],",
+  "lang_code: ['ru', 'fa'],",
+  'Persian sticker search fallback'
+);
+await patch(
+  'src/tests/appStickersManagerServerSearch.test.ts',
+  "expect(invokeApi.mock.calls[0][1].lang_code).toEqual(['en']);",
+  "expect(invokeApi.mock.calls[0][1].lang_code).toEqual(['en', 'fa']);",
+  'English plus Persian fallback'
+);
+await patch(
+  'src/tests/appStickersManagerServerSearch.test.ts',
+  "expect(invokeApi.mock.calls[2][1].lang_code).toEqual(['de', 'en']);",
+  "expect(invokeApi.mock.calls[2][1].lang_code).toEqual(['de', 'fa']);",
+  'German plus Persian fallback'
+);
+await patch(
+  'src/tests/appStickersManagerServerSearch.test.ts',
+  "langCodes: ['ru', 'en']",
+  "langCodes: ['ru', 'fa']",
+  'Persian sticker cache key'
+);
+
+const webManifestTest = `import {readFileSync} from 'fs';
+import {resolve} from 'path';
+
+type WebManifest = {
+  id: string,
+  name: string,
+  short_name: string,
+  start_url: string,
+  scope: string,
+  theme_color: string,
+  background_color: string,
+  scope_extensions?: Array<{type: string, origin: string}>
+};
+
+const manifests = [
+  'site.webmanifest',
+  'site_apple.webmanifest'
+].map((fileName) => ({
+  fileName,
+  manifest: JSON.parse(readFileSync(resolve(__dirname, '../../public', fileName), 'utf8')) as WebManifest
+}));
+
+describe('LimoChat PWA manifests', () => {
+  test.each(manifests)('$fileName uses the LimoChat identity and relative GitHub Pages scope', ({manifest}) => {
+    expect(manifest.id).toBe('./');
+    expect(manifest.name).toBe('LimoChat');
+    expect(manifest.short_name).toBe('LimoChat');
+    expect(new URL(manifest.id, 'https://xdevelopre.github.io/limochat/telegram/').href)
+      .toBe('https://xdevelopre.github.io/limochat/telegram/');
+    expect(manifest.start_url).toBe('./');
+    expect(manifest.scope).toBe('./');
+    expect(manifest.theme_color).toBe('#84c834');
+    expect(manifest.background_color).toBe('#f5f9f0');
+    expect(manifest.scope_extensions).toBeUndefined();
+  });
+
+  test('desktop and Apple manifests keep the same LimoChat identity and scope', () => {
+    expect(manifests[0].manifest.id).toBe(manifests[1].manifest.id);
+    expect(manifests[0].manifest.scope).toBe(manifests[1].manifest.scope);
+    expect(manifests[0].manifest.start_url).toBe(manifests[1].manifest.start_url);
+  });
+});
+`;
+await fs.writeFile(path.join(root, 'src/tests/webManifest.test.ts'), webManifestTest);
+
+console.log('PASS: LimoChat branding, Persian RTL, white-green theme, Apps launcher and GPL notice prepared.');
+
 
 // Build trigger: source is pinned by the vendor/telegram-web-k gitlink.
 
