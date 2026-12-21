@@ -50,6 +50,9 @@ nodeCheck(read('src/limo-core.js'),'LimoChat 2.19.18 extracted core module synta
 nodeCheck(read('src/limo-logger.js'),'Limo client logger module syntax');
 nodeCheck(read('src/limo-admin-logs.js'),'Limo admin logs module syntax');
 nodeCheck(read('sw.js'),'service worker syntax');
+const networkOnlyWorker=read('sw.js');
+check('2.24.5 browser asset policy bypasses HTTP cache and does not store downloaded assets',networkOnlyWorker.includes("fetch(event.request, { cache: 'no-store' })")&&!networkOnlyWorker.includes('caches.open')&&!networkOnlyWorker.includes('cache.put'));
+check('2.24.5 previous Limo asset caches are cleared without touching session storage',networkOnlyWorker.includes("key.startsWith('limo-chat-v')")&&networkOnlyWorker.includes("key.startsWith('limo-static-v')")&&networkOnlyWorker.includes("key.startsWith('limo-modules-v')")&&networkOnlyWorker.includes('self.clients.claim()'));
 nodeCheck(read('src/limo-v2.js'),'limo-v2.js syntax');
 nodeCheck(read('src/limo-v2-14.js'),'Limo v2.14 extension syntax');
 nodeCheck(read('src/limo-app-center.js'),'Limo App Center v2.17 syntax');
