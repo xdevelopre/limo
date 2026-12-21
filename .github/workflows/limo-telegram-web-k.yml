@@ -36,9 +36,10 @@ jobs:
         working-directory: webk
         run: |
           cp ../limo/scripts/brand-telegram-web-k.mjs ./scripts/brand-telegram-web-k.mjs
-          node ./scripts/brand-telegram-web-k.mjs
+          mkdir -p public/fonts
           curl --fail --location --retry 3 "https://raw.githubusercontent.com/xdevelopre/limochat/main/assets/fonts/Vazirmatn%5Bwght%5D.ttf" -o 'public/fonts/Vazirmatn[wght].ttf'
           curl --fail --location --retry 3 "https://raw.githubusercontent.com/xdevelopre/limochat/main/logo.svg" -o public/limo-logo.svg
+          node ./scripts/brand-telegram-web-k.mjs
       - name: Validate required Telegram API credentials
         env:
           VITE_API_ID: ${{ secrets.LIMO_TELEGRAM_API_ID }}
