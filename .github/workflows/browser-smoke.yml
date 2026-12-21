@@ -34,7 +34,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test deployed GitHub Pages in desktop and mobile Chromium
         env:
-          LIMO_TEST_URL: https://xdevelopre.github.io/limochat/
+          LIMO_TEST_URL: https://xdevelopre.github.io/limo/
         run: node tests/browser-smoke.mjs
       - name: Upload browser screenshots and report
         if: always()

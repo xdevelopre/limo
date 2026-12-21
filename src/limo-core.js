@@ -206,7 +206,7 @@ let previewObjectUrl = null, imageQualityTimer = null, imageQualitySeq = 0;
 const $ = id => document.getElementById(id);
 const safe = (value = '') => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
 
-const limoLogger = installLimoLogger({ supabase, getContext: () => ({ userId: currentUserData?.uid || null, appVersion: '2.24.2', buildId: '22402-ai-limits-referral-r1' }) });
+const limoLogger = installLimoLogger({ supabase, getContext: () => ({ userId: currentUserData?.uid || null, appVersion: '2.24.3', buildId: '22403-telegram-ui-r1' }) });
 window.LimoLogger = limoLogger;
 
 async function limoAIStream(messages, options = {}) {
@@ -3672,6 +3672,8 @@ function renderChatList(chats = []) {
   let selected = [];
   if (chatInboxFilter === 'archived') selected = eligible.filter(chat => archived.has(chat.id));
   else if (chatInboxFilter === 'private') selected = eligible.filter(chat => !archived.has(chat.id) && !['group','channel'].includes(chat.chatKind));
+  else if (chatInboxFilter === 'groups') selected = eligible.filter(chat => !archived.has(chat.id) && chat.chatKind === 'group');
+  else if (chatInboxFilter === 'channels') selected = eligible.filter(chat => !archived.has(chat.id) && chat.chatKind === 'channel');
   else if (chatInboxFilter === 'public') selected = eligible.filter(chat => !archived.has(chat.id) && ['group','channel'].includes(chat.chatKind));
   else if (chatInboxFilter === 'all') selected = eligible.filter(chat => !archived.has(chat.id));
   selected.sort((a,b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
@@ -3725,15 +3727,45 @@ function renderChatList(chats = []) {
   document.querySelectorAll('#chat-inbox-filters [data-filter]').forEach(button => button.classList.toggle('active', button.dataset.filter === chatInboxFilter));
 }
 function renderInboxTabs(){
-  const root=$('chat-inbox-filters');if(!root)return;const tabs=Array.isArray(userPrefs.inboxTabs)?userPrefs.inboxTabs:[];root.replaceChildren();
-  const all=document.createElement('button');all.type='button';all.dataset.filter='all';all.textContent='همه';all.classList.toggle('active',chatInboxFilter==='all');all.onclick=()=>setInboxFilter('all');root.append(all);
-  tabs.forEach((tab,index)=>{if(!tab||!['private','public','bot','archived'].includes(tab.filter))return;const wrap=document.createElement('span');wrap.className='inbox-filter-wrap';const b=document.createElement('button');b.type='button';b.dataset.filter=tab.filter;b.textContent=String(tab.name||'بخش').slice(0,18);b.classList.toggle('active',chatInboxFilter===tab.filter);b.onclick=()=>setInboxFilter(tab.filter);const rm=document.createElement('button');rm.type='button';rm.className='inbox-filter-remove';rm.title='حذف بخش';rm.textContent='×';rm.onclick=async()=>{userPrefs.inboxTabs=tabs.filter((_,i)=>i!==index);await cacheCurrentPrefs();renderInboxTabs();};wrap.append(b,rm);root.append(wrap);});
-  const add=document.createElement('button');add.type='button';add.className='inbox-add-filter';add.title='افزودن بخش';add.innerHTML='<i class="fa-solid fa-plus"></i>';add.onclick=window.addInboxFilter;root.append(add);
+  const root=$('chat-inbox-filters');if(!root)return;
+  const tabs=Array.isArray(userPrefs.inboxTabs)?userPrefs.inboxTabs:[];
+  root.replaceChildren();
+  const standard=[
+    {filter:'all',name:'همه'},
+    {filter:'private',name:'خصوصی'},
+    {filter:'groups',name:'گروه‌ها'},
+    {filter:'channels',name:'کانال‌ها'},
+    {filter:'archived',name:'بایگانی'}
+  ];
+  standard.forEach(tab=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.filter=tab.filter;
+    button.textContent=tab.name;
+    button.classList.toggle('active',chatInboxFilter===tab.filter);
+    button.onclick=()=>setInboxFilter(tab.filter);
+    root.append(button);
+  });
+  tabs.forEach((tab,index)=>{
+    if(!tab||!['public','bot'].includes(tab.filter))return;
+    const wrap=document.createElement('span');wrap.className='inbox-filter-wrap';
+    const button=document.createElement('button');button.type='button';button.dataset.filter=tab.filter;
+    button.textContent=String(tab.name||'بخش').slice(0,18);
+    button.classList.toggle('active',chatInboxFilter===tab.filter);
+    button.onclick=()=>setInboxFilter(tab.filter);
+    const remove=document.createElement('button');remove.type='button';remove.className='inbox-filter-remove';
+    remove.title='حذف بخش';remove.textContent='×';
+    remove.onclick=async()=>{userPrefs.inboxTabs=tabs.filter((_,i)=>i!==index);await cacheCurrentPrefs();renderInboxTabs();};
+    wrap.append(button,remove);root.append(wrap);
+  });
+  const add=document.createElement('button');add.type='button';add.className='inbox-add-filter';
+  add.title='افزودن بخش';add.innerHTML='<i class="fa-solid fa-plus"></i>';
+  add.onclick=window.addInboxFilter;root.append(add);
 }
 window.addInboxFilter=async()=>{const name=prompt('نام بخش جدید را وارد کنید:');if(!name?.trim())return;const raw=prompt('نوع بخش را وارد کنید: private = خصوصی، public = عمومی، bot = دستیار، archived = بایگانی','private');const filter=String(raw||'').trim().toLowerCase();if(!['private','public','bot','archived'].includes(filter))return showToast('نوع بخش معتبر نیست.');const tabs=Array.isArray(userPrefs.inboxTabs)?[...userPrefs.inboxTabs]:[];if(tabs.length>=8)return showToast('حداکثر ۸ بخش سفارشی می‌توانید بسازید.');tabs.push({name:name.trim().slice(0,18),filter});userPrefs.inboxTabs=tabs;try{await cacheCurrentPrefs();renderInboxTabs();showToast('بخش جدید اضافه شد.');}catch(error){tabs.pop();userPrefs.inboxTabs=tabs;showToast('ذخیره بخش ناموفق بود: '+error.message);}};
-window.setInboxFilter = filter => { if(!['all','private','public','bot','archived'].includes(filter))return;chatInboxFilter=filter;lastChatListSig='';renderInboxTabs();renderChatList(chatListCache); };
+window.setInboxFilter = filter => { if(!['all','private','groups','channels','public','bot','archived'].includes(filter))return;chatInboxFilter=filter;lastChatListSig='';renderInboxTabs();renderChatList(chatListCache); };
 function makeChatRow(info) {
-  const row=document.createElement('div');row.className='chat-row';row.dataset.chatId=info.id;
+  const row=document.createElement('div');row.className='chat-row';row.dataset.chatId=info.id;row.dataset.chatKind=info.chatKind||info.type||'';
   const avatar=document.createElement('div');avatar.className='avatar';createAvatar(avatar,info.avatarUrl||info.avatar||'ل');if(info.otherUid){avatar.style.cursor='pointer';avatar.title='نمایش پروفایل';avatar.addEventListener('click',event=>{event.stopPropagation();window.LimoV2?.openUser(info.otherUid);});}
   const body=document.createElement('div');body.className='chat-details';
   const top=document.createElement('div');top.className='chat-topline';
