@@ -53,13 +53,25 @@ jobs:
       - name: Apply LimoChat integration patch
         run: node scripts/prepare-telegram-web-k.mjs vendor/telegram-web-k
 
+      - name: TypeScript and generated SCSS type validation
+        working-directory: vendor/telegram-web-k
+        run: pnpm run typecheck
+
+      - name: Generate upstream changelog
+        working-directory: vendor/telegram-web-k
+        run: pnpm run generate-changelog
+
       - name: Build Telegram Web K production bundle
         working-directory: vendor/telegram-web-k
         env:
           VITE_VERSION: '3.0.0'
           VITE_VERSION_FULL: '3.0.0'
           VITE_BUILD: '30000'
-        run: pnpm run build
+        run: pnpm exec vite build
+
+      - name: Verify the production bundle
+        working-directory: vendor/telegram-web-k
+        run: pnpm run check-bundle
 
       - name: Package static app under /telegram
         run: node scripts/package-telegram-web-k.mjs
