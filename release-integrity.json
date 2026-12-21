@@ -1,11 +1,11 @@
 {
-  "release": "2.24.3",
-  "buildId": "22403-telegram-ui-r1",
+  "release": "2.24.4",
+  "buildId": "22404-auth-redirect-r1",
   "algorithm": "SHA-256",
   "files": {
-    "./": "8e3a38749a0efec785b08c25b6c2e6763f5977af92f0148b13c4fb4e85ebd22a",
-    "./index.html": "8e3a38749a0efec785b08c25b6c2e6763f5977af92f0148b13c4fb4e85ebd22a",
-    "./manifest.json": "3a5ae6cc3771f35cba0c9a6818edb4aca1c8ccc8de441dbe7c01b3e0d05701ef",
+    "./": "8beb696a62b8ad3d2de5c047699fb9ab62f2f97c14dbc01eb3bed7fa4c4326a5",
+    "./index.html": "8beb696a62b8ad3d2de5c047699fb9ab62f2f97c14dbc01eb3bed7fa4c4326a5",
+    "./manifest.json": "e2afa01e6d80471d78b596c0f008ea24ceca36ed5b402de12f7f4d26680fc074",
     "./admin.html": "34ff0fb8d1cc7c3022e23912f5d54734933b866024e622ae7ff3da9fdc7407c1",
     "./reset-password.html": "2fa2b24db72ae71bb521a3df200444593aa4bab6b058fa097d4ae591dc0162d3",
     "./offline.html": "240151abda90240b96dd68d092e68580fae974e473cff244c06e5fce410d85bf",
@@ -23,6 +23,6 @@
     "./src/limo-persian-tts.js?build=22401-offline-first-r1": "e00fa1bfce34aa30922558dfdd62663e8c34a4014dc7c1c5b1487303a4508bf0",
     "./src/limo-persian-tts-worker.js?build=22401-offline-first-r1": "9181e40b181862f3ff4546d2064d710f7dae7853ca064da73e64e2354eba676e",
     "./src/limo-v2.js?build=22402-ai-limits-referral-r1": "ce3e8d058956702ddbce37db56ee15b5fda3144544a04ec36a72f3783ab19f93",
-    "./src/limo-core.js?build=22403-telegram-ui-r1": "6965fbff1c744b6eb20ff0885e094b05ed4ebfd08695004b8f420acc69702545"
+    "./src/limo-core.js?build=22404-auth-redirect-r1": "1f7b058656997c202703da7d9ab19a11425cc9999a8199d998d1858e9e8dcf5a"
   }
 }

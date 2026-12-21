@@ -1,14 +1,14 @@
-// Limo Chat 2.24.3: Telegram-inspired inbox, navigation and messenger layout.
+// Limo Chat 2.24.4: Telegram-inspired inbox, navigation and messenger layout.
 // Regression suite aligns current release IDs and theme tokens.
 // Final 2.24.1 regression includes deferred voice return and microphone recovery.
 // Voice defer/return path preserves an enabled mic without reopening the modal.
 // register() checks and installs the worker; do not call update() before its script URL is established.
-const RELEASE_BUILD_ID = '22403-telegram-ui-r1';
-const RELEASE_INTEGRITY_SHA256 = 'eb300b92c8d48717c71d5b27c51654879c5a34461cedb193b75c6993a97eb554';
-const CACHE_NAME = 'limo-chat-v2.24.3-telegram-ui-r1';
+const RELEASE_BUILD_ID = '22404-auth-redirect-r1';
+const RELEASE_INTEGRITY_SHA256 = '1039d948762b404fdfb507ce039b2665251ace2f88cb03f954035b25e4409142';
+const CACHE_NAME = 'limo-chat-v2.24.4-auth-redirect-r1';
 const STATIC_CACHE = 'limo-static-v1';
 const MODULE_CACHE = 'limo-modules-v1';
-const CORE_ENTRY = './src/limo-core.js?build=22403-telegram-ui-r1';
+const CORE_ENTRY = './src/limo-core.js?build=22404-auth-redirect-r1';
 const VOICE_ENTRY = './src/limo-persian-tts.js?build=22401-offline-first-r1';
 const VOICE_WORKER_ENTRY = './src/limo-persian-tts-worker.js?build=22401-offline-first-r1';
 const RELEASE_INTEGRITY_ENTRY = './release-integrity.json';
