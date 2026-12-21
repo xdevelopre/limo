@@ -1,28 +1,17 @@
-name: Limo Chat browser smoke tests
-# 2.22.31 r2: verify the resend control and registration handlers in published desktop/mobile Chromium.
-# Release 2.22.31: exercise the published Bale phone-registration UI in desktop and mobile Chromium.
+name: Legacy Limo Supabase browser smoke (manual only)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'src/**'
-      - 'sw.js'
-      - 'manifest.json'
-      - 'tests/browser-smoke.mjs'
-      - '.github/workflows/browser-smoke.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  browser-smoke:
+  legacy-browser-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - name: Checkout
+      - name: Checkout historical LimoChat source
         uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -32,15 +21,12 @@ jobs:
         run: npm install --no-save playwright
       - name: Install Chromium and OS dependencies
         run: npx playwright install --with-deps chromium
-      - name: Test deployed GitHub Pages in desktop and mobile Chromium
+      - name: Run legacy Supabase Limo smoke tests on an explicitly configured legacy URL
         env:
-          LIMO_TEST_URL: https://xdevelopre.github.io/limochat/
-        run: node tests/browser-smoke.mjs
-      - name: Upload browser screenshots and report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: limo-chat-browser-smoke
-          path: browser-test-artifacts/
-          if-no-files-found: warn
-          retention-days: 7
+          LIMO_TEST_URL: ${{ vars.LEGACY_LIMO_TEST_URL }}
+        run: |
+          if [ -z "$LIMO_TEST_URL" ]; then
+            echo "Set LEGACY_LIMO_TEST_URL to a separate legacy deployment before manually running this historical test."
+            exit 1
+          fi
+          node tests/browser-smoke.mjs
