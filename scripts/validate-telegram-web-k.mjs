@@ -65,6 +65,8 @@ try {
         hasAppModule:[...document.scripts].some(script => script.type === 'module'),
         hasLimoFavicon:!!document.querySelector('link[href="./limo-favicon.svg"]'),
         hasLimoLogo:!!document.querySelector('svg #logo'),
+        brandCssStatus:(await fetch('./limo-brand.css')).status,
+        vazirFontStatus:(await fetch('./fonts/Vazirmatn[wght].ttf')).status,
         sourceNoticeStatus:(await fetch('./SOURCE-NOTICE.html')).status,
         licenseStatus:(await fetch('./LICENSE')).status
       };
@@ -75,7 +77,7 @@ try {
     if (state.manifestStatus !== 200 || state.manifestName !== 'LimoChat' || state.scope !== './' || state.startUrl !== './') {
       throw new Error('PWA manifest is invalid for the nested path: ' + JSON.stringify(state));
     }
-    if (!state.hasMainColumns || !state.hasAppModule || !state.hasLimoFavicon || !state.hasLimoLogo || state.sourceNoticeStatus !== 200 || state.licenseStatus !== 200) {
+    if (!state.hasMainColumns || !state.hasAppModule || !state.hasLimoFavicon || !state.hasLimoLogo || state.brandCssStatus !== 200 || state.vazirFontStatus !== 200 || state.sourceNoticeStatus !== 200 || state.licenseStatus !== 200) {
       throw new Error('Required Web K shell / Limo branding is missing: ' + JSON.stringify(state));
     }
     fs.accessSync(path.join(root, 'LICENSE'));
