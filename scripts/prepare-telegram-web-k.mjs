@@ -225,6 +225,13 @@ await patch(
   'Persian sticker cache key'
 );
 
+await patch(
+  'src/tests/appStickersManagerServerSearch.test.ts',
+  "expect(invokeApi.mock.calls[1][1]).toMatchObject({q: 'cat', offset: 0, lang_code: ['ru', 'en']});",
+  "expect(invokeApi.mock.calls[1][1]).toMatchObject({q: 'cat', offset: 0, lang_code: ['ru', 'fa']});",
+  'Persian sticker reference refresh parameters'
+);
+
 const webManifestTest = `import {readFileSync} from 'fs';
 import {resolve} from 'path';
 
