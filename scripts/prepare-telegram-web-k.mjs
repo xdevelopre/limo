@@ -28,6 +28,57 @@ await patch(
 );
 await patch('index.html', '<html lang="en">', '<html lang="fa" dir="rtl">', 'initial RTL document');
 await patch(
+  'src/components/sidebarLeft/index.ts',
+  "import {AppSettingsTab} from '@components/solidJsTabs';",
+  "import {AppEditProfileTab, AppSettingsTab, getEditProfileInitArgs} from '@components/solidJsTabs';",
+  'Limo bottom navigation tabs'
+);
+await patch(
+  'src/components/sidebarLeft/index.ts',
+  '    this.buttonsContainer = this.backBtn.parentElement;',
+  `    this.buttonsContainer = this.backBtn.parentElement;
+
+    // LimoChat mobile navigation: Chats, Apps, Settings, Profile.
+    if(!document.getElementById('limo-bottom-nav')) {
+      const nav = document.createElement('nav');
+      nav.id = 'limo-bottom-nav';
+      nav.setAttribute('aria-label', 'پیمایش اصلی لیمو');
+      nav.innerHTML = [
+        ['chat', 'چت‌ها'],
+        ['apps', 'برنامه‌ها'],
+        ['settings', 'تنظیمات'],
+        ['profile', 'پروفایل']
+      ].map(([key, label]) => '<button type="button" class="limo-bottom-nav-item" data-limo-tab="' + key + '" aria-label="' + label + '"><span class="limo-bottom-nav-icon" aria-hidden="true">' + ({chat:'◉',apps:'▦',settings:'⚙',profile:'●'}[key]) + '</span><span>' + label + '</span></button>').join('');
+      nav.addEventListener('click', (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-limo-tab]');
+        if(!button) return;
+        const key = button.dataset.limoTab;
+        if(key === 'chat') {
+          this.backBtn.click();
+        } else if(key === 'apps') {
+          this.toolsBtn.click();
+        } else if(key === 'settings') {
+          this.createTab(AppSettingsTab).open();
+        } else if(key === 'profile') {
+          this.createTab(AppEditProfileTab).open(getEditProfileInitArgs());
+        }
+      });
+      document.body.append(nav);
+      const style = document.createElement('style');
+      style.id = 'limo-bottom-nav-style';
+      style.textContent = \`
+        #limo-bottom-nav{position:fixed;z-index:1000;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(248,252,244,.97);border-top:1px solid #dcebd1;box-shadow:0 -5px 22px rgba(38,76,20,.10);backdrop-filter:blur(16px);font-family:Vazirmatn,Tahoma,sans-serif}
+        #limo-bottom-nav .limo-bottom-nav-item{display:flex;min-width:0;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:13px;background:transparent;color:#5e7055;font:600 11px/1.35 Vazirmatn,Tahoma,sans-serif}
+        #limo-bottom-nav .limo-bottom-nav-icon{font:700 19px/1 Arial,sans-serif;color:#4f9b25}
+        #limo-bottom-nav .limo-bottom-nav-item:active{background:#e8f5de}
+        @media(min-width:900px){#limo-bottom-nav{display:none}}
+        @media(max-width:899px){body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}}
+      \`;
+      document.head.append(style);
+    }`
+);
+
+await patch(
   'index.html',
   `    <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=jw3mK7G9Ry">
     <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16x16.png?v=jw3mK7G9Ry">
