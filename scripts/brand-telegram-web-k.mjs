@@ -39,7 +39,7 @@ html = html.replace('</head>', '  <link rel="icon" type="image/svg+xml" href="./
 html = html.replace('</head>', '  <link rel="stylesheet" href="./limo-brand.css">\\n</head>');
 write(htmlPath, html);
 
-const manifestIcons = manifest.match(/"icons"\\s*:\\s*\\[[\\s\\S]*?\\]/);
+const manifestIcons = manifest.match(/"icons"\s*:\s*\[[\s\S]*?\]/);
 if (!manifestIcons) throw new Error('Could not locate PWA icon array');
 manifest = manifest.replace(manifestIcons[0], '"icons": [{ "src": "limo-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]');
 write(manifestPath, manifest);
