@@ -28,19 +28,19 @@ const sourceNotice = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#a7ef45">
+  <meta name="theme-color" content="#84c834">
   <title>منبع و مجوز LimoChat K</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:#eef3e9;color:#172316;font-family:Vazirmatn,Tahoma,sans-serif}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:#f5f9f0;color:#172316;font-family:Vazirmatn,Tahoma,sans-serif}
     main{width:min(720px,100%);margin:5vh auto;padding:28px;border:1px solid rgba(65,92,45,.13);border-radius:24px;background:#fff;line-height:2}
-    h1{font-size:22px;margin-top:0}p{font-size:14px;color:#52604d}a{color:#367b17;overflow-wrap:anywhere}
+    h1{font-size:22px;margin-top:0}p{font-size:14px;color:#52604d}a{color:#4b8c20;overflow-wrap:anywhere}
     code{direction:ltr;unicode-bidi:embed}
   </style>
 </head>
 <body>
   <main>
     <h1>منبع و مجوز LimoChat K</h1>
-    <p>این نسخه، نسخه‌ای تغییریافته از <b>Telegram Web K</b> است که توسط LimoChat در تاریخ ۲۰ دسامبر ۲۰۲۶ برای برند لیمو، زبان فارسی، راست‌چین‌سازی و منوی Apps تغییر داده شده است.</p>
+    <p>این نسخه، نسخه‌ای تغییریافته از <b>Telegram Web K</b> است که توسط LimoChat در تاریخ ۲۱ دسامبر ۲۰۲۶ برای برند لیمو، زبان فارسی، راست‌چین‌سازی و منوی Apps تغییر داده شده است.</p>
     <p>کد اصلی و تغییرات مشمول مجوز <b>GNU GPL-3.0</b> هستند. متن کامل مجوز در فایل <a href="./LICENSE">LICENSE</a> همین پوشه قرار دارد.</p>
     <p>منبع اصلی در Commit ثابت‌شده: <a href="https://github.com/TelegramOrg/Telegram-web-k/tree/9d427e76a688569596e495ab43873bf05513c45e">Telegram Web K · 9d427e76a688569596e495ab43873bf05513c45e</a></p>
     <p>اسکریپت تغییرات LimoChat: <a href="https://github.com/xdevelopre/limochat/blob/migration/telegram-web-k-limo-20261220/scripts/prepare-telegram-web-k.mjs">prepare-telegram-web-k.mjs</a></p>
