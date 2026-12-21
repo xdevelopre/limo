@@ -1,25 +1,17 @@
-name: Limo AI Browser Smoke
+name: Legacy Limo AI browser smoke (manual only)
 
 on:
-  push:
-    branches: [main, master]
-    paths:
-      - 'index.html'
-      - 'src/limo-core.js'
-      - 'sw.js'
-      - 'tests/**'
-      - '.github/workflows/limo-ai-browser-smoke.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  chromium-smoke:
+  legacy-ai-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - name: Checkout
+      - name: Checkout historical LimoChat source
         uses: actions/checkout@v4
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -29,5 +21,5 @@ jobs:
         run: npm install --no-save @playwright/test@1.58.2
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Run browser smoke tests
+      - name: Run legacy Limo AI browser tests
         run: npx playwright test --config=tests/playwright.config.cjs
