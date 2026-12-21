@@ -92,7 +92,9 @@ check('profile avatar rendering tolerates absent DOM targets',app.includes('func
 const settingsUi=read('src/limo-v2-15-ui.js');
 check('2.16.6 settings profile identity and avatar controls are rendered',app.includes('id="settings-avatar"')&&app.includes('id="settings-name"')&&app.includes('id="settings-username"')&&app.includes('id="settings-public-id"')&&app.includes('openProfileAvatarPicker()'));
 check('v2.15 UI layer is not injected over the original v2.13 interface',!app.includes("await import('./src/limo-v2-15-ui.js"));
-const primaryNavMarkup=(app.match(/<nav class="bottom-nav hidden"[\\s\\S]*?<\\/nav>/)||[''])[0];
+const primaryNavStart=app.indexOf('<nav class="bottom-nav hidden"');
+const primaryNavEnd=app.indexOf('</nav>',primaryNavStart);
+const primaryNavMarkup=primaryNavStart>=0&&primaryNavEnd>=0?app.slice(primaryNavStart,primaryNavEnd+6):'';
 check('2.25 Telegram-inspired navigation keeps four primary tabs and moves Calls into the drawer',primaryNavMarkup.includes("switchTab('main',this)")&&primaryNavMarkup.includes("switchTab('apps',this)")&&primaryNavMarkup.includes("switchTab('settings',this)")&&primaryNavMarkup.includes("switchTab('profile',this)")&&!primaryNavMarkup.includes("switchTab('calls',this)")&&app.includes("toggleLimoDrawer(false);switchTab('calls')"));
 check('v2.14 feature modules load on demand while the v2.15 UI override stays disabled',app.includes('await window.ensureLimoV2(key)')&&app.includes("workspace: { file: './limo-v2-14.js?build=22201-workspace-retry'")&&!app.includes("await import('./src/limo-v2-15-ui.js"));
 check('module loader resolves sibling feature modules relative to the extracted core',app.includes("core: { file: './limo-v2.js?build=22402-ai-limits-referral-r1'")&&app.includes('new URL(spec.file, import.meta.url)'));
