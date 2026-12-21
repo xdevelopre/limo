@@ -369,6 +369,7 @@ console.log('PASS: LimoChat branding, Persian RTL, white-green theme, Apps launc
 // Rebuild the preview against the latest root LimoChat shell and integrity manifest.
 
 // Bundle the existing LimoChat Vazirmatn font locally. This keeps the UI readable
+// and makes the full package reproducible from the pinned source without remote font URLs.
 // on mobile/low-connectivity networks and avoids a third-party font dependency.
 const repositoryRoot = process.cwd();
 const fontSource = path.join(repositoryRoot, 'assets/fonts/Vazirmatn[wght].ttf');
