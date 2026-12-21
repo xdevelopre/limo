@@ -70,6 +70,52 @@ await patch('src/config/state.ts', "  baseThemeDay: 'hsla(210, 67.741935%, 50.58
 await patch('src/config/state.ts', "  theme: 'system',", "  theme: 'light',", 'Limo default white theme');
 await patch('src/config/state.ts', "    light: 'day'", "    light: 'light'", 'Limo light theme variant');
 
+
+await patch(
+  'src/helpers/themeController.ts',
+  `  light: {
+    // base colors ported from Telegram-Android day.attheme (Android's "Day" / baseThemeDay)
+    // Distinct from tweb's existing `day` theme (which maps to baseThemeClassic with green outgoing bubbles)
+    // primary ← chat_outBubble (#2D7ED5 — signature Day blue, replaces day's green out-message).
+    'primary-color': '#2D7ED5',
+    'message-out-primary-color': '#2D7ED5',
+    'message-background-color': '#F0F0F0', // chat_inBubble — light gray (vs day's pure white)
+    'surface-color': '#FFFFFF',
+    'danger-color': '#DF3F40',
+    'primary-text-color': '#333333', // windowBackgroundWhiteBlackText
+    'secondary-text-color': '#8C8E91', // windowBackgroundWhiteGrayText
+    'saved-color': '#2D7ED5',
+    'green-color': '#04AC35', // windowBackgroundWhiteGreenText2
+    'background-color': '#F4F4F5',
+    'body-background-color': '#FFFFFF',
+    'border-color': '#DFE1E5',
+    'secondary-color': '#C4C9CC',
+    'input-search-background-color': '#FFFFFF',
+    ...PAID_REACTION_OUTSIDE_DAY_COLORS
+  }
+};`,
+  `  light: {
+    // LimoChat factory palette: white surfaces with a lime-green accent.
+    'primary-color': '#78C52B',
+    'message-out-primary-color': '#78C52B',
+    'message-background-color': '#F5F9F0',
+    'surface-color': '#FFFFFF',
+    'danger-color': '#DF3F40',
+    'primary-text-color': '#1D2B18',
+    'secondary-text-color': '#73806C',
+    'saved-color': '#4B8C20',
+    'green-color': '#78C52B',
+    'background-color': '#F5F9F0',
+    'body-background-color': '#FFFFFF',
+    'border-color': '#E3ECD9',
+    'secondary-color': '#C9D7BF',
+    'input-search-background-color': '#F4F8EF',
+    ...PAID_REACTION_OUTSIDE_DAY_COLORS
+  }
+};`,
+  'Limo white-green full UI palette'
+);
+
 const sidePath = path.join(root, 'src/components/sidebarLeft/index.ts');
 let side = await fs.readFile(sidePath, 'utf8');
 
