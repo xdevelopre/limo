@@ -4,7 +4,7 @@
 // Voice defer/return path preserves an enabled mic without reopening the modal.
 // register() checks and installs the worker; do not call update() before its script URL is established.
 const RELEASE_BUILD_ID = '22404-auth-redirect-r1';
-const RELEASE_INTEGRITY_SHA256 = 'eb300b92c8d48717c71d5b27c51654879c5a34461cedb193b75c6993a97eb554';
+const RELEASE_INTEGRITY_SHA256 = '1039d948762b404fdfb507ce039b2665251ace2f88cb03f954035b25e4409142';
 const CACHE_NAME = 'limo-chat-v2.24.4-telegram-ui-r1';
 const STATIC_CACHE = 'limo-static-v1';
 const MODULE_CACHE = 'limo-modules-v1';
