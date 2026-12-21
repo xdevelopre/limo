@@ -206,7 +206,7 @@ let previewObjectUrl = null, imageQualityTimer = null, imageQualitySeq = 0;
 const $ = id => document.getElementById(id);
 const safe = (value = '') => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
 
-const limoLogger = installLimoLogger({ supabase, getContext: () => ({ userId: currentUserData?.uid || null, appVersion: '2.24.3', buildId: '22403-telegram-ui-r1' }) });
+const limoLogger = installLimoLogger({ supabase, getContext: () => ({ userId: currentUserData?.uid || null, appVersion: '2.24.4', buildId: '22404-auth-redirect-r1' }) });
 window.LimoLogger = limoLogger;
 
 async function limoAIStream(messages, options = {}) {
@@ -3084,7 +3084,7 @@ async function initializeSession(session) {
 }
 
 const LIMO_ACCOUNT_SLOTS_KEY = 'limo.saved.accounts.v1';
-const LIMO_DEFAULT_OAUTH_REDIRECT = 'https://xdevelopre.github.io/limochat/';
+const LIMO_DEFAULT_OAUTH_REDIRECT = 'https://xdevelopre.github.io/limo/';
 function getSavedAccountSlots(){
   try { const rows=JSON.parse(localStorage.getItem(LIMO_ACCOUNT_SLOTS_KEY)||'[]'); return Array.isArray(rows)?rows.filter(x=>x&&typeof x.uid==='string'&&typeof x.refresh_token==='string'):[]; }
   catch { return []; }
@@ -4739,7 +4739,7 @@ window.applyChatWallpaper=()=>{const root=$('messages');if(!root)return;let data
 window.pickChatWallpaper=()=>{if(!currentChatId||!currentUserData?.uid)return showToast('ابتدا یک گفتگو را باز کنید.');const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';input.onchange=()=>{const file=input.files?.[0];if(!file)return;if(file.size>8*1024*1024||!/^image\/(jpeg|png|webp)$/.test(file.type))return showToast('تصویر باید JPG، PNG یا WebP و حداکثر ۸ مگابایت باشد.');const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);let q=.72,data=canvas.toDataURL('image/jpeg',q);while(data.length>480000&&q>.42){q-=.08;data=canvas.toDataURL('image/jpeg',q);}if(data.length>480000)return showToast('تصویر بزرگ است؛ تصویر کوچک‌تری انتخاب کنید.');try{const k=chatWallpaperKey();if(!k)throw Error('گفتگو تغییر کرده است.');localStorage.setItem(k,data);applyChatWallpaper();showToast('پس‌زمینه اختصاصی گفتگو ذخیره شد.');}catch{showToast('فضای ذخیره‌سازی مرورگر کافی نیست.');}};img.onerror=()=>{URL.revokeObjectURL(url);showToast('خواندن تصویر ناموفق بود.');};img.src=url;};input.click();};
 window.clearChatWallpaper=()=>{const k=chatWallpaperKey();if(!k)return;localStorage.removeItem(k);applyChatWallpaper();showToast('پس‌زمینه گفتگو حذف شد.');};
 function communityInviteHref(row){
- const url=new URL('https://xdevelopre.github.io/limochat/');url.searchParams.set('join',row.invite_code||'');return url.href;
+ const url=new URL('https://xdevelopre.github.io/limo/');url.searchParams.set('join',row.invite_code||'');return url.href;
 }
 window.shareLimoLink=async(url,title='Limo Chat',text='برای ادامه در Limo Chat باز کنید.')=>{
  const payload={title,text,url:String(url)};
@@ -5554,11 +5554,11 @@ window.changePassword = async () => {
 };
 window.refreshContacts = async () => { await loadChatList(); showToast('فهرست گفتگوها به‌روزرسانی شد'); };
 window.inviteFriends = async () => {
-  const data = { title: 'دعوت به لیمو چت', text: 'به لیمو چت بپیوندید:', url: 'https://xdevelopre.github.io/limochat/' };
+  const data = { title: 'دعوت به لیمو چت', text: 'به لیمو چت بپیوندید:', url: 'https://xdevelopre.github.io/limo/' };
   try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.text + ' ' + data.url); showToast('لینک دعوت کپی شد'); } }
   catch (error) { if (error.name !== 'AbortError') showToast('ارسال دعوت انجام نشد'); }
 };
-window.copyInvite = async () => { try { await navigator.clipboard.writeText('https://xdevelopre.github.io/limochat/'); showToast('لینک دعوت کپی شد'); } catch { showToast('کپی لینک در این مرورگر ممکن نیست'); } };
+window.copyInvite = async () => { try { await navigator.clipboard.writeText('https://xdevelopre.github.io/limo/'); showToast('لینک دعوت کپی شد'); } catch { showToast('کپی لینک در این مرورگر ممکن نیست'); } };
 window.renderBlockedList = async () => {
   const root = $('blocked-list'); if (!root) return; root.replaceChildren();
   if (!blockedUsers.length) { root.textContent = 'کاربر مسدودشده‌ای ندارید.'; return; }
@@ -6269,7 +6269,7 @@ window.showSettingsMore = () => showActionSheet('گزینه‌های حساب', 
   ['fa-circle-info','درباره لیمو چت',() => window.openSubMenu('about')],
   ['fa-right-from-bracket','خروج از حساب',() => window.logout()]
 ]);
-window.openLimoSupport = () => window.open('https://github.com/xdevelopre/limochat/issues/new','_blank','noopener');
+window.openLimoSupport = () => window.open('https://github.com/xdevelopre/limo/issues/new','_blank','noopener');
 window.closeGlobalSearch = () => window.navigateTo('main');
 window.runGlobalSearch = async () => {
   const field = $('l14-search-query');
