@@ -316,3 +316,29 @@ console.log('PASS: LimoChat branding, Persian RTL, white-green theme, Apps launc
 // Build trigger: source is pinned by the vendor/telegram-web-k gitlink.
 
 // Rebuild the preview against the latest root LimoChat shell and integrity manifest.
+
+// Bundle the existing LimoChat Vazirmatn font locally. This keeps the UI readable
+// on mobile/low-connectivity networks and avoids a third-party font dependency.
+const repositoryRoot = process.cwd();
+const fontSource = path.join(repositoryRoot, 'assets/fonts/Vazirmatn[wght].ttf');
+const fontTargetDir = path.join(root, 'public/fonts');
+await fs.mkdir(fontTargetDir, {recursive: true});
+await fs.copyFile(fontSource, path.join(fontTargetDir, 'Vazirmatn[wght].ttf'));
+await fs.writeFile(path.join(root, 'public/limo-brand.css'), `@font-face {
+  font-family: "Vazirmatn";
+  src: url("./fonts/Vazirmatn[wght].ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+html, body, button, input, textarea, select {
+  font-family: "Vazirmatn", Tahoma, sans-serif !important;
+}
+html[dir="rtl"] body { direction: rtl; }
+`);
+await patch(
+  'index.html',
+  '    <meta name="theme-color" content="#84c834">',
+  '    <meta name="theme-color" content="#84c834">\\n    <link rel="stylesheet" href="./limo-brand.css">',
+  'local Vazirmatn font stylesheet'
+);
