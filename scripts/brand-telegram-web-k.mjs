@@ -35,8 +35,14 @@ write(manifestPath, manifest);
 const htmlPath = 'index.html';
 let html = required(htmlPath, /<head>/, 'HTML head');
 html = html.replace(/<meta name="theme-color" content="#ffffff">/, '<meta name="theme-color" content="#79c83d">');
+html = html.replace('</head>', '  <link rel="icon" type="image/svg+xml" href="./limo-logo.svg">\\n</head>');
 html = html.replace('</head>', '  <link rel="stylesheet" href="./limo-brand.css">\\n</head>');
 write(htmlPath, html);
+
+const manifestIcons = manifest.match(/"icons"\\s*:\\s*\\[[\\s\\S]*?\\]/);
+if (!manifestIcons) throw new Error('Could not locate PWA icon array');
+manifest = manifest.replace(manifestIcons[0], '"icons": [{ "src": "limo-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]');
+write(manifestPath, manifest);
 
 const css = `@font-face {
   font-family: "Vazir";
@@ -58,5 +64,6 @@ html, body { background: #f2f8ed; }
 `;
 fs.mkdirSync('public/fonts', {recursive:true});
 write('public/limo-brand.css', css);
+if (!fs.existsSync('public/limo-logo.svg')) throw new Error('Missing LimoChat logo asset at public/limo-logo.svg');
 
 console.log('LimoChat branding overlay applied: Persian default, Vazir font, green theme, title and manifest.');
