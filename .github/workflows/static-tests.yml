@@ -1,9 +1,13 @@
-name: Limo Chat static validation
+name: LimoChat 3.0 migration validation
 
 on:
   pull_request:
+    branches: [main]
   push:
-    branches: [main, feature/v2.14-complete]
+    branches: [main, migration/telegram-web-k-limo-20261220]
+
+permissions:
+  contents: read
 
 jobs:
   static-tests:
@@ -15,5 +19,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run static validation
-        run: node tests/test-static.mjs
+      - name: Validate LimoChat 3 root and migration contract
+        run: node scripts/validate-limo-root.mjs
