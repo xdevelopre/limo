@@ -75,7 +75,7 @@ await patch(
   'src/helpers/themeController.ts',
   `  light: {
     // base colors ported from Telegram-Android day.attheme (Android's "Day" / baseThemeDay)
-    // Distinct from tweb's existing `day` theme (which maps to baseThemeClassic with green outgoing bubbles)
+    // Distinct from tweb's existing day theme (which maps to baseThemeClassic with green outgoing bubbles)
     // primary ← chat_outBubble (#2D7ED5 — signature Day blue, replaces day's green out-message).
     'primary-color': '#2D7ED5',
     'message-out-primary-color': '#2D7ED5',
