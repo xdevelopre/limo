@@ -78,8 +78,8 @@ try {
     if (!state.hasMainColumns || !state.hasAppModule || !state.hasLimoFavicon || !state.hasLimoLogo || state.sourceNoticeStatus !== 200 || state.licenseStatus !== 200) {
       throw new Error('Required Web K shell / Limo branding is missing: ' + JSON.stringify(state));
     }
-    await fs.access(path.join(root, 'LICENSE'));
-    await fs.access(path.join(root, 'SOURCE-NOTICE.html'));
+    fs.accessSync(path.join(root, 'LICENSE'));
+    fs.accessSync(path.join(root, 'SOURCE-NOTICE.html'));
     if (ownOriginFailures.length) throw new Error('Nested static file requests failed: ' + JSON.stringify(ownOriginFailures.slice(0,10)));
     if (pageErrors.length) throw new Error('Uncaught browser errors: ' + JSON.stringify(pageErrors.slice(0,10)));
 
