@@ -1,20 +1,20 @@
 {
   "id": "./",
-  "name": "Limo Chat 2.24.1 — لیمو چت",
-  "short_name": "Limo Chat",
-  "description": "پیام‌رسان لیمو چت با دستیار صوتی فارسی، موتور گفتار محلی و به‌روزرسانی امن با حفظ داده‌های دستگاه",
+  "name": "LimoChat",
+  "short_name": "Limo",
+  "description": "پیام‌رسان لیمو با رابط فارسی و سبز، حساب تلگرام و برنامه‌های کوچک.",
   "lang": "fa",
-  "dir": "auto",
-  "start_url": "./index.html",
+  "dir": "rtl",
+  "start_url": "./telegram/",
   "scope": "./",
   "display": "standalone",
   "display_override": [
     "standalone",
     "minimal-ui"
   ],
-  "orientation": "portrait-primary",
-  "background_color": "#eef3e9",
-  "theme_color": "#a7ef45",
+  "orientation": "any",
+  "background_color": "#f5f9f0",
+  "theme_color": "#84c834",
   "categories": [
     "social",
     "communication"
@@ -43,7 +43,7 @@
     {
       "name": "گفتگوها",
       "short_name": "چت‌ها",
-      "url": "./index.html",
+      "url": "./telegram/",
       "icons": [
         {
           "src": "./icon-192.png",
@@ -52,9 +52,9 @@
       ]
     },
     {
-      "name": "Limo News",
-      "short_name": "News",
-      "url": "./index.html?open=news",
+      "name": "برنامه‌های لیمو",
+      "short_name": "برنامه‌ها",
+      "url": "./telegram/",
       "icons": [
         {
           "src": "./icon-192.png",

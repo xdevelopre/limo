@@ -1,18 +1,25 @@
-# نکات امنیتی — Limo Chat 2.05
+# امنیت و حریم خصوصی — LimoChat 3.0
 
-- هیچ Supabase service-role key یا کلید خصوصی VAPID در Frontend قرار نگرفته است؛ آن‌ها فقط باید در Edge Function Secrets باشند.
-- `limo-push` توکن Bearer را با Supabase Auth اعتبارسنجی می‌کند، مالکیت پیام و مجاز بودن جدول را بررسی می‌کند، و گیرندگان پیام خصوصی را از اعضای همان گفتگو استخراج می‌کند. پیام عمومی فقط برای اشتراک‌های Push ثبت‌شده ارسال می‌شود.
-- `push_subscriptions` دارای RLS است و کاربر فقط اشتراک‌های خودش را مدیریت می‌کند. Endpointهای منقضی/نامعتبر در پاسخ‌های 404/410 پاک می‌شوند.
-- `chat_read_states` با سیاست‌های RLS مالک‌محور محافظت می‌شود. وضعیت بایگانی نیز در جدول وضعیت گفتگو نگه‌داری می‌شود.
-- CORS در Edge Functions به Origin رسمی GitHub Pages محدود شده است؛ در صورت تغییر دامنه فقط Origin دقیق خودتان را مجاز کنید.
-- تابع Push متن پیام/نام/تصویر فرستنده را در payload اعلان قرار می‌دهد. گزینه پیش‌نمایش می‌تواند متن را پنهان کند. محتوای اعلان در سیستم‌عامل ممکن است روی صفحه قفل دیده شود؛ کاربران باید از این رفتار آگاه باشند.
-- IP دستگاه داده حساس شخصی است؛ جمع‌آوری آن را در اطلاعیه حریم خصوصی افشا کنید، دسترسی را محدود کنید و مدت نگهداری تعریف کنید.
-- قابلیت Device Sessions یک فهرست نشست در سطح اپ است و تضمین نمی‌کند که Refresh Token در Auth server باطل شده باشد.
-- Web Push تنها پس از Deploy کردن Edge Function، تنظیم VAPID Secrets، مجوز دستگاه و subscription قابل استفاده است. کد موجود در ZIP به‌تنهایی به معنی فعال شدن Push روی پروژه زنده نیست.
-- آزمون‌های ایستا جایگزین تست نفوذ، بازبینی مستقل RLS یا ممیزی امنیتی حرفه‌ای نیستند.
-- پیش از اجرای SQL روی دیتابیس موجود نسخه پشتیبان بگیرید.
+## زیرساخت حساب و پیام
+در نسخهٔ ۳، کلاینت از MTProto و سرورهای تلگرام استفاده می‌کند. ورود، گفتگوها، پیام‌ها و رسانه‌های حساب تلگرام به زیرساخت تلگرام وابسته‌اند. Supabase در مسیر اصلی احراز هویت و پیام‌رسانی این نسخه استفاده نمی‌شود.
 
+## داده‌های نسخهٔ قدیمی
+پروژهٔ Supabase و داده‌های قدیمی آن در این تغییر حذف یا بازنویسی نشده‌اند. نسخهٔ ۳ حساب‌های Supabase را به حساب تلگرام تبدیل نمی‌کند. کاربران باید با حساب تلگرام خود وارد شوند.
 
-## Multi-account local session storage (2.11)
+## مجوزها و Mini Appها
+- Mini Appها در محیط Web App تلگرام باز می‌شوند و می‌توانند با تأیید کاربر به داده‌های مجاز حساب دسترسی داشته باشند.
+- پیش از استفاده از Mini App ناشناس، ناشر و مجوزهای درخواستی آن را بررسی کنید.
+- محتوای خارجی یا ربات‌ها ممکن است سیاست حریم خصوصی جداگانه داشته باشند.
 
-The account switcher stores each account's Supabase access/refresh session in browser local storage so that `auth.setSession` can switch without asking for the password again. It does not store passwords or service-role credentials. Anyone with access to an unlocked shared device/browser profile may be able to use its saved accounts. Use device screen lock, do not use this feature on public/shared devices, and clear site data when transferring the device. Normal logout is local-only to preserve other account slots; use Supabase account security/session controls to revoke sessions when a device is lost.
+## اطلاعات فنی
+- API ID و API Hash برای شناسایی برنامهٔ کلاینت به‌کار می‌روند؛ آن‌ها کلید Service Role یا رمز عبور کاربر نیستند.
+- هیچ Supabase Service Role Key، رمز OAuth یا کلید مدیریتی نباید در فایل‌های سمت مرورگر قرار گیرد.
+- پسوند فنی Web K و آدرس‌های DC برای اتصال MTProto حفظ می‌شوند.
+
+## محدودیت‌های امنیتی
+- LimoChat یک کلاینت مستقل است و برنامهٔ رسمی تلگرام محسوب نمی‌شود.
+- کلاینت وب به‌تنهایی تضمین‌کنندهٔ رمزنگاری سرتاسری برای همهٔ چت‌ها نیست. وضعیت رمزنگاری به نوع گفتگو و ویژگی‌های خود تلگرام وابسته است.
+- استفاده از تماس، Mini App و قابلیت‌های پولی می‌تواند به دسترسی حساب، منطقه، نسخهٔ مرورگر یا اشتراک تلگرام وابسته باشد.
+
+## مجوز
+منبع Web K و تغییرات این نسخه تحت GPL-3.0 هستند. صفحهٔ منبع و مجوز در `/telegram/SOURCE-NOTICE.html` و فایل کامل مجوز در `/telegram/LICENSE` قرار دارد.
