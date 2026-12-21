@@ -9,3 +9,13 @@
 - نسخهٔ منبع پین‌شده: `cfc21c2fda8c5808096db5e5fbb6d10ff36adbbf`.
 - تغییرات ما: آدرس‌های دارایی مدل به نسخهٔ مشخص منبع پین شده‌اند؛ پیام‌های وضعیت به فارسی ترجمه شده‌اند؛ و یک رابط Web Audio برای پخش قطعه‌ای در برنامه اضافه شده است. وزن‌های مدل تغییر داده نشده‌اند.
 - فایل‌های مدل در نخستین استفاده از مخزن بالادستی دریافت و در Cache مرورگر ذخیره می‌شوند؛ پس از دریافت کامل، تولید گفتار روی همان دستگاه و بدون ارسال متن گفتار به سرویس بیرونی انجام می‌شود.
+
+
+## Telegram Web K — LimoChat 3.0 client
+
+- Upstream source: https://github.com/TelegramOrg/Telegram-web-k
+- Pinned source commit: `9d427e76a688569596e495ab43873bf05513c45e`.
+- License: GNU General Public License v3.0; the complete upstream license is included in `telegram/LICENSE` in the packaged client.
+- LimoChat changes are applied by `scripts/prepare-telegram-web-k.mjs`: LimoChat identity and logo, Persian RTL startup, white/green theme, and the Limo Apps Mini App launcher.
+- User-facing source and independence notice: `telegram/SOURCE-NOTICE.html`.
+- LimoChat is an independent, unofficial client and is not endorsed by Telegram. Telegram names and protocol identifiers remain where required for attribution, interoperability and accurate description of the service.
