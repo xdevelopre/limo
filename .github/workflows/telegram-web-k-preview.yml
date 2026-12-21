@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - migration/telegram-web-k-limo-20261220
+      - main
     paths:
       - '.gitmodules'
       - 'index.html'
@@ -55,9 +56,9 @@ jobs:
       - name: Build Telegram Web K production bundle
         working-directory: vendor/telegram-web-k
         env:
-          VITE_VERSION: '2.24.2'
-          VITE_VERSION_FULL: '2.24.2'
-          VITE_BUILD: '22420'
+          VITE_VERSION: '3.0.0'
+          VITE_VERSION_FULL: '3.0.0'
+          VITE_BUILD: '30000'
         run: pnpm run build
 
       - name: Package static app under /telegram
