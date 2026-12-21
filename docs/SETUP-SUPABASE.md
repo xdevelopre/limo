@@ -35,7 +35,7 @@ Bucket برای خواندن عمومی تنظیم شده چون URL آواتا�
 ```bash
 npx web-push generate-vapid-keys
 supabase link --project-ref YOUR_SUPABASE_PROJECT_REF
-supabase secrets set VAPID_PUBLIC_KEY="YOUR_VAPID_PUBLIC_KEY" VAPID_PRIVATE_KEY="YOUR_VAPID_PRIVATE_KEY" VAPID_SUBJECT="mailto:YOUR_ADMIN_EMAIL" LIMO_APP_URL="https://xdevelopre.github.io/limochat/"
+supabase secrets set VAPID_PUBLIC_KEY="YOUR_VAPID_PUBLIC_KEY" VAPID_PRIVATE_KEY="YOUR_VAPID_PRIVATE_KEY" VAPID_SUBJECT="mailto:YOUR_ADMIN_EMAIL" LIMO_APP_URL="https://xdevelopre.github.io/limo/"
 supabase functions deploy limo-push
 ```
 
@@ -97,7 +97,7 @@ select user_id, created_at, updated_at from public.push_subscriptions;
 
 `https://zvgpqakgaudtrxjgsrfk.supabase.co/auth/v1/callback`
 
-سپس در Authentication → URL Configuration، این آدرس دقیق را به فهرست Redirect URLs اضافه کنید: `https://xdevelopre.github.io/limochat/`. اگر روی دامنهٔ Cloudflare اجرا می‌کنید، آدرس HTTPS همان دامنه را نیز جداگانه اضافه کنید. نسخهٔ 2.11 در اجرای فایل محلی/localhost مقصد را به GitHub Pages برمی‌گرداند؛ در دامنهٔ HTTPS منتشرشده از همان origin استفاده می‌کند. کلید محرمانه Google و Service Role Key نباید در فایل‌های عمومی سایت قرار بگیرند.
+سپس در Authentication → URL Configuration، این آدرس دقیق را به فهرست Redirect URLs اضافه کنید: `https://xdevelopre.github.io/limo/`. اگر روی دامنهٔ Cloudflare اجرا می‌کنید، آدرس HTTPS همان دامنه را نیز جداگانه اضافه کنید. نسخهٔ 2.11 در اجرای فایل محلی/localhost مقصد را به GitHub Pages برمی‌گرداند؛ در دامنهٔ HTTPS منتشرشده از همان origin استفاده می‌کند. کلید محرمانه Google و Service Role Key نباید در فایل‌های عمومی سایت قرار بگیرند.
 
 ### Storage و ویس
 
