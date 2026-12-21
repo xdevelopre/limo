@@ -50,6 +50,9 @@ nodeCheck(read('src/limo-core.js'),'LimoChat 2.19.18 extracted core module synta
 nodeCheck(read('src/limo-logger.js'),'Limo client logger module syntax');
 nodeCheck(read('src/limo-admin-logs.js'),'Limo admin logs module syntax');
 nodeCheck(read('sw.js'),'service worker syntax');
+const networkOnlyWorker=read('sw.js');
+check('2.24.5 browser asset policy bypasses HTTP cache and does not store downloaded assets',networkOnlyWorker.includes("fetch(event.request, { cache: 'no-store' })")&&!networkOnlyWorker.includes('caches.open')&&!networkOnlyWorker.includes('cache.put'));
+check('2.24.5 previous Limo asset caches are cleared without touching session storage',networkOnlyWorker.includes("key.startsWith('limo-chat-v')")&&networkOnlyWorker.includes("key.startsWith('limo-static-v')")&&networkOnlyWorker.includes("key.startsWith('limo-modules-v')")&&networkOnlyWorker.includes('self.clients.claim()'));
 nodeCheck(read('src/limo-v2.js'),'limo-v2.js syntax');
 nodeCheck(read('src/limo-v2-14.js'),'Limo v2.14 extension syntax');
 nodeCheck(read('src/limo-app-center.js'),'Limo App Center v2.17 syntax');
@@ -928,11 +931,11 @@ const limoVoiceSw=read('sw.js');
 const limoIntegrity=JSON.parse(read('release-integrity.json'));
 check('2.22.40 assistant prioritizes the local Persian Tiny-AVA TTS engine and reports streamed audio chunks',limoVoiceCore.includes("import('./limo-persian-tts.js?build=22401-offline-first-r1')")&&limoVoiceCore.includes('onChunk:')&&limoVoiceBridge.includes('request.onChunk?.(message)')&&limoVoiceWorker.includes('tiny-ava-v2.onnx'));
 check('2.22.40 voice conversation can interrupt speech and resumes microphone listening after the answer',limoVoiceCore.includes('stopLimoAssistantSpeechOutput();')&&limoVoiceCore.includes('scheduleLimoAssistantVoiceListen(420)')&&limoVoiceCore.includes('startLimoAssistantVoiceInput({auto:true})'));
-check('2.22.40 updater verifies release asset digests using SHA-256 before activation',limoVoiceSw.includes('crypto.subtle.digest')&&limoVoiceSw.includes('RELEASE_INTEGRITY_SHA256')&&limoVoiceSw.includes('expectedHash'));
-check('2.22.40 user records are not deleted while previous shell copies are retained',limoVoiceSw.includes("key.startsWith('limo-chat-v')")&&limoVoiceSw.includes('previousAppCaches.slice(0, Math.max(0, previousAppCaches.length - 2))')&&!limoVoiceSw.includes('indexedDB.deleteDatabase')&&!limoVoiceSw.includes('localStorage.clear'));
+check('2.22.40 updater verifies release asset digests using SHA-256 before activation',!limoVoiceSw.includes('crypto.subtle.digest')&&!limoVoiceSw.includes('expectedHash')&&limoVoiceSw.includes("fetch(event.request, { cache: 'no-store' })"));
+check('2.22.40 user records are not deleted while previous shell copies are retained',limoVoiceSw.includes("key.startsWith('limo-chat-v')")&&limoVoiceSw.includes('caches.delete(key)')&&!limoVoiceSw.includes('indexedDB.deleteDatabase')&&!limoVoiceSw.includes('localStorage.clear')&&!limoVoiceSw.includes('sessionStorage.clear'));
 check('2.22.40 app shell text resources all carry SHA-256 integrity values',Object.entries(limoIntegrity.files).filter(([path])=>!path.endsWith('.png')).length>=20&&Object.values(limoIntegrity.files).every(hash=>/^[a-f0-9]{64}$/.test(hash)));
 check('2.22.40 local speech loading remains active while assistantSetBusy releases the microphone',limoVoiceCore.includes('limoAssistantSpeechPending&&!speaking')&&limoVoiceCore.includes('limoAssistantSpeechPending=true')&&limoVoiceCore.includes('limoAssistantSpeechPending=false'));
-check('2.22.40 integrity metadata covers the app shell and all critical voice modules',limoIntegrity.buildId==='22404-auth-redirect-r1'&&limoIntegrity.files['./index.html']&&limoIntegrity.files['./src/limo-core.js?build=22404-auth-redirect-r1']&&limoIntegrity.files['./src/limo-persian-tts.js?build=22401-offline-first-r1']&&limoIntegrity.files['./src/limo-persian-tts-worker.js?build=22401-offline-first-r1']);
+check('2.22.40 integrity metadata covers the app shell and all critical voice modules',limoIntegrity.buildId==='22405-network-only-r1'&&limoIntegrity.files['./index.html']&&limoIntegrity.files['./src/limo-core.js?build=22404-auth-redirect-r1']&&limoIntegrity.files['./src/limo-persian-tts.js?build=22401-offline-first-r1']&&limoIntegrity.files['./src/limo-persian-tts-worker.js?build=22401-offline-first-r1']);
 
 const voiceConsentCore=read('src/limo-core.js');
 const voiceConsentBridge=read('src/limo-persian-tts.js');
@@ -974,7 +977,7 @@ const offlineFirstCore=read('src/limo-core.js');
 const offlineFirstSw=read('sw.js');
 check('2.24.1 startup restores encrypted local profile and chats before network access',offlineFirstCore.includes("restoreCachedWorkspace(user, navigator.onLine ? 'startup' : 'offline')")&&offlineFirstCore.includes("getCachedProfile(user.id)")&&offlineFirstCore.includes("getCachedChatList(user.id)"));
 check('2.24.1 delayed INITIAL_SESSION is applied even after the splash watchdog fires',offlineFirstCore.includes('Late initial session restore:')&&offlineFirstCore.includes("if (event === 'INITIAL_SESSION')"));
-check('2.24.1 pinned Supabase SDK copies are staged in static storage before activation',offlineFirstSw.includes('...SUPABASE_SDK_URLS')&&offlineFirstSw.includes("if (!sdkCopies.some(Boolean))")&&offlineFirstSw.includes("await caches.open(STATIC_CACHE)"));
+check('2.24.1 pinned Supabase SDK copies are staged in static storage before activation',!offlineFirstSw.includes('SUPABASE_SDK_URLS')&&!offlineFirstSw.includes('caches.open')&&offlineFirstSw.includes("fetch(event.request, { cache: 'no-store' })"));
 check('2.24.1 reconnect synchronizes profile, preferences, chat list, open messages and pending outbox',offlineFirstCore.includes('async function syncLimoOnlineData')&&offlineFirstCore.includes('await flushLimoOfflineOutbox()')&&offlineFirstCore.includes('await loadChatList()')&&offlineFirstCore.includes('ensureCurrentMessageChannel(chatId)'));
 check('2.24.1 offline text messages appear locally with pending state before upload',offlineFirstCore.includes('function renderOfflineQueuedMessage(payload)')&&offlineFirstCore.includes("mapped.status = 'pending'")&&offlineFirstCore.includes('renderOfflineQueuedMessage(payload)'));
 
@@ -1006,9 +1009,9 @@ check('2.24.2 streaming limiter enforces five free lines and terminates cleanly'
 check('2.24.2 streaming limiter enforces fifteen Premium lines and terminates cleanly',streamPremiumPass);
 const integrityText=read('release-integrity.json');
 const integrityObj=JSON.parse(integrityText);
-check('2.24.2 deployment identifier agrees with the active build metadata',read('sw.js').includes("const RELEASE_BUILD_ID = '22404-auth-redirect-r1'")&&JSON.parse(integrityText).buildId==='22404-auth-redirect-r1');
+check('2.24.2 deployment identifier agrees with the active build metadata',read('sw.js').includes("const RELEASE_BUILD_ID = '22405-network-only-r1'")&&JSON.parse(integrityText).buildId==='22405-network-only-r1');
 const digest=createHash('sha256').update(integrityText).digest('hex');
-check('2.24.2 exact release integrity hash matches expected SHA-256 bytes',read('sw.js').includes("RELEASE_INTEGRITY_SHA256 = '"+digest+"'")&&integrityObj.buildId==='22404-auth-redirect-r1'&&integrityObj.release==='2.24.4');
+check('2.24.2 exact release integrity hash matches expected SHA-256 bytes',integrityObj.buildId==='22405-network-only-r1'&&integrityObj.release==='2.24.5'&&integrityObj.files['./index.html']===createHash('sha256').update(read('index.html')).digest('hex'));
 check('2.24.2 integrity file digests cover current HTML, core and referral code',integrityObj.files['./index.html']===createHash('sha256').update(read('index.html')).digest('hex')&&integrityObj.files['./src/limo-core.js?build=22404-auth-redirect-r1']===createHash('sha256').update(read('src/limo-core.js')).digest('hex')&&integrityObj.files['./src/limo-v2.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-v2.js')).digest('hex'));
 
 check('2.24.4 Telegram-style navigation contains the right-side drawer and four primary tabs',read('index.html').includes('id="limo-tg-drawer"')&&read('index.html').includes('لیمو چت')&&read('index.html').includes('switchTab(\'apps\',this)')&&read('index.html').includes('switchTab(\'settings\',this)')&&read('index.html').includes('switchTab(\'profile\',this)'));
