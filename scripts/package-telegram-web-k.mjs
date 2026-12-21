@@ -80,7 +80,7 @@ const manifest = JSON.parse(await fs.readFile(path.join(out, 'site.webmanifest')
 if (manifest.name !== 'LimoChat' || manifest.scope !== './' || manifest.start_url !== './') {
   throw new Error('Packaged Web K PWA manifest did not retain the LimoChat name and relative path scope.');
 }
-for (const asset of ['index.html', 'site.webmanifest', 'assets/img/logo.svg', 'limo-icon-192.png', 'limo-icon-512.png', 'limo-favicon.svg', 'LICENSE', 'SOURCE-NOTICE.html']) {
+for (const asset of ['index.html', 'site.webmanifest', 'assets/img/logo.svg', 'limo-icon-192.png', 'limo-icon-512.png', 'limo-favicon.svg', 'limo-brand.css', 'fonts/Vazirmatn[wght].ttf', 'LICENSE', 'SOURCE-NOTICE.html']) {
   await fs.access(path.join(out, asset));
 }
 const outputFiles = await fs.readdir(out);
