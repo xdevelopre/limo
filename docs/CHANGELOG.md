@@ -1,3 +1,16 @@
+# LimoChat 3.0.0 — Telegram Web K client
+
+- Replace the Supabase-backed legacy messenger frontend with the Telegram Web K MTProto client.
+- Use Telegram infrastructure for account authentication, chats, messages and Telegram-hosted media.
+- Apply LimoChat branding, logo, Persian RTL startup and the default white/green theme.
+- Replace the top-level Contacts menu item with “Limo Apps”, a launcher for Telegram Mini Apps enabled in the account's side menu.
+- Package the client under `/telegram/` for GitHub Pages.
+- Unregister the old root Limo Service Worker and clear only its named shell caches; do not clear localStorage, IndexedDB or Supabase data.
+- Keep the old Supabase database untouched. Legacy Limo credentials are not automatically converted to Telegram accounts.
+- Keep the GPL-3.0 license and upstream source notice with the published bundle.
+
+---
+
 # Limo Chat 2.16.0 — Shared Limo Decision\n\n- Replace local-only polls with persistent community polls backed by Supabase.\n- Enforce one vote per authenticated account, validate options and poll state in Postgres, and let poll creators close polls.\n- Keep individual ballot rows private; return only aggregate counts and the current user's vote state through a restricted RPC.\n- Broadcast poll activity using only the poll identifier, without disclosing voter identity or selected option.\n- Preserve the original v2.13 UI shell and five-tab navigation.\n- Additive migrations only; existing chat, profile and message data remain unchanged.\n\n# Changelog
 
 ## 2.16.0 — Shared polls and feature hub
