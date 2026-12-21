@@ -21,7 +21,7 @@ if (manifest.start_url !== './telegram/' || manifest.scope !== './') fail('Root 
 if (manifest.theme_color !== '#84c834' || manifest.background_color !== '#f5f9f0') fail('Root PWA brand colors are not Limo white/green.');
 if (!modules.includes('path = vendor/telegram-web-k') || !modules.includes('https://github.com/TelegramOrg/Telegram-web-k.git')) fail('Telegram Web K submodule is not pinned in .gitmodules.');
 if (!prepare.includes("langPackCode: 'fa'") || !prepare.includes("theme: 'light'") || !prepare.includes('برنامه‌های لیمو')) fail('Limo Persian/green/Apps source patch is incomplete.');
-if (!prepare.includes('Limo white-green full UI palette') || !prepare.includes("'primary-color': '#78C52B'")) fail('Limo green palette patch is incomplete.');
+if (!prepare.includes('const paletteReplacements = [') || !prepare.includes("'primary-color': '#78C52B'")) fail('Limo green palette patch is incomplete.');
 if (!prepare.includes("origin: 'https://xdevelopre.github.io'")) fail('Vite origin must be the GitHub Pages origin, without a path.');
 if (!packageScript.includes('SOURCE-NOTICE.html') || !packageScript.includes("path.join(telegramSource, 'LICENSE')")) fail('GPL source/license files are not included in the static package.');
 if (!previewWorkflow.includes('- main') || !previewWorkflow.includes("VITE_VERSION: '3.0.0'")) fail('The final static package workflow is not configured for version 3.0.0 on main.');
