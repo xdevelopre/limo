@@ -22,7 +22,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: telegram-web-k-limo-integration
+  group: telegram-web-k-limo-release-v3
   cancel-in-progress: true
 
 jobs:
