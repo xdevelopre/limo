@@ -67,8 +67,8 @@ try {
   if (state.lang !== 'fa' || state.dir !== 'rtl') throw new Error('Persian RTL document settings missing: ' + JSON.stringify(state));
   if (state.manifestStatus !== 200 || state.manifestName !== 'LimoChat') throw new Error('PWA manifest branding failed: ' + JSON.stringify(state));
   if (!state.hasMainColumns || !state.hasTelegramAppScript || !state.hasLimoIcon || state.sourceNoticeStatus !== 200 || state.licenseStatus !== 200) throw new Error('Required Web K shell / Limo license files are missing: ' + JSON.stringify(state));
-  await fs.access(path.join(root, 'LICENSE'));
-  await fs.access(path.join(root, 'SOURCE-NOTICE.html'));
+  fs.accessSync(path.join(root, 'LICENSE'));
+  fs.accessSync(path.join(root, 'SOURCE-NOTICE.html'));
   if (ownOriginFailures.length) throw new Error('Local static assets returned errors: ' + JSON.stringify(ownOriginFailures.slice(0,10)));
   if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + JSON.stringify(pageErrors.slice(0,10)));
   console.log('PASS Telegram Web K local Chromium smoke: ' + JSON.stringify(state));
