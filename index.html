@@ -21,7 +21,7 @@ try {
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://limo-ai-cloudflare.limochat-ai.workers.dev" crossorigin>
-<link rel="modulepreload" href="./src/limo-core.js?build=22402-ai-limits-referral-r1" crossorigin fetchpriority="high">
+<link rel="modulepreload" href="./src/limo-core.js?build=22403-telegram-ui-r1" crossorigin fetchpriority="high">
 <!-- Font uses font-display:swap; do not make a large optional font compete with the critical app module. -->
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" as="style" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
@@ -750,10 +750,10 @@ html[data-theme="carbon"] .limo-ai-text-back,html[data-theme="dark"] .limo-ai-te
 .limo-desktop-empty{display:none}
 @media(min-width:900px){
  #screen-main.active{inset:0 0 0 auto;width:390px;border-left:1px solid var(--border);background:var(--panel-solid)}
- #screen-main.active .scroll-area{padding-bottom:24px}
- #screen-main.active #chat-list.scroll-area{padding-bottom:24px}
- #screen-main.active .fab{bottom:24px}
- #screen-main.active .limo-ai-fab{bottom:88px}
+ #screen-main.active .scroll-area{padding-bottom:88px}
+ #screen-main.active #chat-list.scroll-area{padding-bottom:88px}
+ #screen-main.active .fab{bottom:84px}
+ #screen-main.active .limo-ai-fab{bottom:148px}
  .limo-desktop-empty{position:absolute;inset:0 390px 0 0;z-index:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--chat-bg);color:var(--muted);text-align:center}
  .limo-desktop-empty-mark{width:80px;height:80px;border-radius:25px;display:grid;place-items:center;background:var(--panel-solid);box-shadow:var(--shadow)}
  .limo-desktop-empty-mark img{width:48px;height:48px}
@@ -2004,7 +2004,7 @@ html[data-theme="dark"] .limo-ai-orb-status{color:#eff5ea!important;text-shadow:
 })();
 </script>
 <script src="./src/offline.js"></script>
-<script type="module" src="./src/limo-core.js?build=22402-ai-limits-referral-r1" onerror="window.__limoShowBootRecovery?.('بارگذاری هسته برنامه ناموفق شد. اتصال اینترنت را بررسی و دوباره تلاش کن.')"></script>
+<script type="module" src="./src/limo-core.js?build=22403-telegram-ui-r1" onerror="window.__limoShowBootRecovery?.('بارگذاری هسته برنامه ناموفق شد. اتصال اینترنت را بررسی و دوباره تلاش کن.')"></script>
 
 
 
