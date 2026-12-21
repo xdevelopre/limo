@@ -1,11 +1,11 @@
 {
-  "release": "2.24.4",
-  "buildId": "22404-auth-redirect-r1",
+  "release": "2.24.5",
+  "buildId": "22405-network-only-r1",
   "algorithm": "SHA-256",
   "files": {
-    "./": "8beb696a62b8ad3d2de5c047699fb9ab62f2f97c14dbc01eb3bed7fa4c4326a5",
-    "./index.html": "8beb696a62b8ad3d2de5c047699fb9ab62f2f97c14dbc01eb3bed7fa4c4326a5",
-    "./manifest.json": "e2afa01e6d80471d78b596c0f008ea24ceca36ed5b402de12f7f4d26680fc074",
+    "./": "518eba98c5531be1cfb1367282f4b8883bf6a9ffbadf3af0d04404ff7ed977c0",
+    "./index.html": "518eba98c5531be1cfb1367282f4b8883bf6a9ffbadf3af0d04404ff7ed977c0",
+    "./manifest.json": "5437d81c5c5be6212a3340c0517ac4fd29eef514f4063dbd8503b64b0788b6e1",
     "./admin.html": "34ff0fb8d1cc7c3022e23912f5d54734933b866024e622ae7ff3da9fdc7407c1",
     "./reset-password.html": "2fa2b24db72ae71bb521a3df200444593aa4bab6b058fa097d4ae591dc0162d3",
     "./offline.html": "240151abda90240b96dd68d092e68580fae974e473cff244c06e5fce410d85bf",
