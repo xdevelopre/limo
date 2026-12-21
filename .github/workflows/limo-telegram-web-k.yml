@@ -1,0 +1,73 @@
+name: LimoChat Telegram Web K build
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - migration/telegram-web-k-limo-20261220
+    paths:
+      - ".github/workflows/limo-telegram-web-k.yml"
+      - "scripts/brand-telegram-web-k.mjs"
+      - "docs/TELEGRAM-WEB-K-MIGRATION.md"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout LimoChat integration
+        uses: actions/checkout@v4
+        with:
+          path: limo
+      - name: Checkout pinned Telegram Web K source
+        uses: actions/checkout@v4
+        with:
+          repository: TelegramOrg/Telegram-web-k
+          ref: 9d427e76a688569596e495ab43873bf05513c45e
+          path: webk
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.18.0"
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.16.0
+      - name: Apply LimoChat brand overlay
+        working-directory: webk
+        run: |
+          cp ../limo/scripts/brand-telegram-web-k.mjs ./scripts/brand-telegram-web-k.mjs
+          node ./scripts/brand-telegram-web-k.mjs
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/xdevelopre/limochat/main/assets/fonts/Vazirmatn%5Bwght%5D.ttf" -o public/fonts/Vazirmatn[wght].ttf
+      - name: Validate required Telegram API credentials
+        env:
+          VITE_API_ID: ${{ secrets.LIMO_TELEGRAM_API_ID }}
+          VITE_API_HASH: ${{ secrets.LIMO_TELEGRAM_API_HASH }}
+        run: |
+          test -n "$VITE_API_ID" || { echo "::error::Missing LIMO_TELEGRAM_API_ID repository secret"; exit 1; }
+          test -n "$VITE_API_HASH" || { echo "::error::Missing LIMO_TELEGRAM_API_HASH repository secret"; exit 1; }
+          test "$VITE_API_ID" -gt 0
+          test "${#VITE_API_HASH}" -eq 32
+      - name: Install dependencies
+        working-directory: webk
+        run: pnpm install --frozen-lockfile
+      - name: Run upstream unit tests and production build
+        working-directory: webk
+        env:
+          VITE_API_ID: ${{ secrets.LIMO_TELEGRAM_API_ID }}
+          VITE_API_HASH: ${{ secrets.LIMO_TELEGRAM_API_HASH }}
+          VITE_PUSH_SERVER_KEY: ${{ secrets.LIMO_TELEGRAM_PUSH_SERVER_KEY }}
+        run: pnpm run build
+      - name: Verify LimoChat branding in output
+        working-directory: webk
+        run: |
+          test -s dist/index.html
+          grep -q 'LimoChat' dist/index.html
+          test -s dist/limo-brand.css
+          test -s 'dist/fonts/Vazirmatn[wght].ttf'
+      - name: Upload preview artifact (not production deployment)
+        uses: actions/upload-artifact@v4
+        with:
+          name: limochat-telegram-web-k-preview
+          path: webk/dist/
+          if-no-files-found: error
+          retention-days: 7
