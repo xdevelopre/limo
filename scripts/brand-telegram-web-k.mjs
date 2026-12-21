@@ -39,9 +39,21 @@ html = html.replace('</head>', '  <link rel="icon" type="image/svg+xml" href="./
 html = html.replace('</head>', '  <link rel="stylesheet" href="./limo-brand.css">\n</head>');
 write(htmlPath, html);
 
-const manifestIcons = manifest.match(/"icons"\s*:\s*\[[\s\S]*?\]/);
-if (!manifestIcons) throw new Error('Could not locate PWA icon array');
-manifest = manifest.replace(manifestIcons[0], '"icons": [{ "src": "limo-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]');
+const iconsKey = manifest.indexOf('"icons"');
+if (iconsKey < 0) throw new Error('Could not locate PWA icon key');
+const iconsStart = manifest.indexOf('[', iconsKey);
+if (iconsStart < 0) throw new Error('Could not locate PWA icon array start');
+let depth = 0;
+let iconsEnd = -1;
+for (let i = iconsStart; i < manifest.length; i++) {
+  if (manifest[i] === '[') depth++;
+  if (manifest[i] === ']') {
+    depth--;
+    if (depth === 0) { iconsEnd = i + 1; break; }
+  }
+}
+if (iconsEnd < 0) throw new Error('Could not locate PWA icon array end');
+manifest = manifest.slice(0, iconsStart) + '[{ "src": "limo-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]' + manifest.slice(iconsEnd);
 write(manifestPath, manifest);
 
 const css = `@font-face {
