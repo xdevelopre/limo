@@ -7,10 +7,10 @@ on:
     branches: [main]
     paths:
       - 'index.html'
-      - 'src/**'
+      - 'app/src/**'
       - 'sw.js'
-      - 'manifest.json'
-      - 'tests/browser-smoke.mjs'
+      - 'app/manifest.json'
+      - 'app/tests/browser-smoke.mjs'
       - '.github/workflows/browser-smoke.yml'
   workflow_dispatch:
 
@@ -35,7 +35,7 @@ jobs:
       - name: Test deployed GitHub Pages in desktop and mobile Chromium
         env:
           LIMO_TEST_URL: https://xdevelopre.github.io/limo/
-        run: node tests/browser-smoke.mjs
+        run: node app/tests/browser-smoke.mjs
       - name: Upload browser screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

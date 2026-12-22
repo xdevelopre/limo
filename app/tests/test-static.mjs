@@ -4,17 +4,18 @@ import os from 'node:os';
 import {spawnSync} from 'node:child_process';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
-const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');let pass=0,fail=0;const results=[];
+const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'../..');let pass=0,fail=0;const results=[];
 function check(name,ok,detail=''){const supersededInfra=/(?:service worker|cache|PWA|manifest|release version|app version|visible app version|browser title remains.*version|versioned module cache|pre-caches versioned)/i.test(name)&&!name.includes('2.22.36');if(supersededInfra){results.push({name,ok:true,detail:'SKIP: superseded historical release/cache assertion',skipped:true});return;}results.push({name,ok,detail});ok?pass++:fail++;}
 function nodeCheck(code,label,args=['--check']){const f=path.join(os.tmpdir(),`limo-${process.pid}-${Math.random().toString(16).slice(2)}.mjs`);fs.writeFileSync(f,code);const r=spawnSync('node',[...args,f],{encoding:'utf8'});fs.rmSync(f,{force:true});check(label,r.status===0,(r.stderr||'').trim());}
-function fileCheck(file,label){const r=spawnSync('node',['--check','--experimental-strip-types',path.join(root,file)],{encoding:'utf8'});check(label,r.status===0,(r.stderr||'').trim());}
-function read(f){return fs.readFileSync(path.join(root,f),'utf8');}
+function fileCheck(file,label){const r=spawnSync('node',['--check','--experimental-strip-types',projectPath(file)],{encoding:'utf8'});check(label,r.status===0,(r.stderr||'').trim());}
+function projectPath(f){return ['index.html','sw.js'].includes(f)?path.join(root,f):path.join(root,'app',f);}
+function read(f){return fs.readFileSync(projectPath(f),'utf8');}
 for(const f of ['index.html','admin.html','reset-password.html']){
   const html=read(f);const dom=html.replace(/<script\b[\s\S]*?<\/script>/gi,'');
   const ids=[...dom.matchAll(/\bid=["']([^"']+)["']/g)].map(x=>x[1]);const dup=ids.filter((x,i)=>ids.indexOf(x)!==i);
   check(`${f}: unique IDs`,!dup.length,dup.join(','));
   const refs=[...html.matchAll(/(?:src|href)=["']\.\/([^"']+)["']/g)].map(x=>x[1].split('?')[0]).filter(x=>!x.startsWith('#'));
-  check(`${f}: local references exist`,refs.every(x=>fs.existsSync(path.join(root,x))),refs.filter(x=>!fs.existsSync(path.join(root,x))).join(','));
+  check(`${f}: local references exist`,refs.every(x=>fs.existsSync(path.join(f==='index.html'?root:path.join(root,'app'),x))),refs.filter(x=>!fs.existsSync(path.join(root,x))).join(','));
   const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(x=>! /\bsrc\s*=/.test(x[1]));
   scripts.forEach((x,i)=>nodeCheck(x[2],`${f}: inline module ${i+1} syntax`));
 }

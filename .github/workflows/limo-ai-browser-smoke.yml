@@ -5,9 +5,9 @@ on:
     branches: [main, master]
     paths:
       - 'index.html'
-      - 'src/limo-core.js'
+      - 'app/src/limo-core.js'
       - 'sw.js'
-      - 'tests/**'
+      - 'app/tests/**'
       - '.github/workflows/limo-ai-browser-smoke.yml'
   workflow_dispatch:
 
@@ -30,4 +30,4 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run browser smoke tests
-        run: npx playwright test --config=tests/playwright.config.cjs
+        run: npx playwright test --config=app/tests/playwright.config.cjs

@@ -4,14 +4,14 @@
 // Voice defer/return path preserves an enabled mic without reopening the modal.
 // register() checks and installs the worker; do not call update() before its script URL is established.
 const RELEASE_BUILD_ID = '22404-auth-redirect-r1';
-const RELEASE_INTEGRITY_SHA256 = '1039d948762b404fdfb507ce039b2665251ace2f88cb03f954035b25e4409142';
+const RELEASE_INTEGRITY_SHA256 = 'b96112b1aa2c3d2801fa88ccadadd9438ca14a2200124a904c90bce76ab1d5aa';
 const CACHE_NAME = 'limo-chat-v2.24.4-auth-redirect-r1';
 const STATIC_CACHE = 'limo-static-v1';
 const MODULE_CACHE = 'limo-modules-v1';
-const CORE_ENTRY = './src/limo-core.js?build=22404-auth-redirect-r1';
-const VOICE_ENTRY = './src/limo-persian-tts.js?build=22401-offline-first-r1';
-const VOICE_WORKER_ENTRY = './src/limo-persian-tts-worker.js?build=22401-offline-first-r1';
-const RELEASE_INTEGRITY_ENTRY = './release-integrity.json';
+const CORE_ENTRY = './app/src/limo-core.js?build=22404-auth-redirect-r1';
+const VOICE_ENTRY = './app/src/limo-persian-tts.js?build=22401-offline-first-r1';
+const VOICE_WORKER_ENTRY = './app/src/limo-persian-tts-worker.js?build=22401-offline-first-r1';
+const RELEASE_INTEGRITY_ENTRY = './app/release-integrity.json';
 const SUPABASE_SDK_URLS = [
   'https://limo-ai-cloudflare.limochat-ai.workers.dev/sdk/@supabase/supabase-js@2.120.0',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0',
@@ -27,28 +27,28 @@ const INDEX_URL = new URL('./index.html', self.registration.scope).href;
 const APP_SHELL = [
   './',
   './index.html',
-  './admin.html',
-  './reset-password.html',
-  './offline.html',
-  './src/offline.js',
+  './app/admin.html',
+  './app/reset-password.html',
+  './app/offline.html',
+  './app/src/offline.js',
   ...SUPABASE_SDK_URLS,
-  './src/limo-app-ads.js?build=22209-apps-tab-ads',
-  './src/limo-app-ads.css?build=22210-apps-ads-16-9',
+  './app/src/limo-app-ads.js?build=22209-apps-tab-ads',
+  './app/src/limo-app-ads.css?build=22210-apps-ads-16-9',
   CORE_ENTRY,
   VOICE_ENTRY,
   VOICE_WORKER_ENTRY,
   RELEASE_INTEGRITY_ENTRY,
-  './src/limo-logger.js?build=21812-logger',
-  './src/limo-v2.js?build=22402-ai-limits-referral-r1',
-  './src/limo-v2-14.js?build=22201-workspace-retry',
-  './src/limo-life.js?build=22004-fast-start',
-  './src/limo-life-dashboard.js?build=22203-profile-space',
-  './src/limo-life-dashboard.css?build=22203-profile-space',
-  './src/limo-motion.css',
-  './manifest.json',
-  './favicon.svg',
-  './logo.svg',
-  './icon-192.png'
+  './app/src/limo-logger.js?build=21812-logger',
+  './app/src/limo-v2.js?build=22402-ai-limits-referral-r1',
+  './app/src/limo-v2-14.js?build=22201-workspace-retry',
+  './app/src/limo-life.js?build=22004-fast-start',
+  './app/src/limo-life-dashboard.js?build=22203-profile-space',
+  './app/src/limo-life-dashboard.css?build=22203-profile-space',
+  './app/src/limo-motion.css',
+  './app/manifest.json',
+  './app/favicon.svg',
+  './app/logo.svg',
+  './app/icon-192.png'
 ];
 const STATIC_HOSTS = new Set([
   'cdnjs.cloudflare.com',
@@ -261,8 +261,8 @@ self.addEventListener('push', event => event.waitUntil((async () => {
   }
   await self.registration.showNotification(String(data.title || 'Limo Chat').slice(0, 80), {
     body: String(data.body || 'پیام جدید دریافت شد').slice(0, 180),
-    icon: data.icon || './icon-192.png',
-    badge: './icon-192.png',
+    icon: data.icon || './app/icon-192.png',
+    badge: './app/icon-192.png',
     tag: String(data.tag || 'limo-push'),
     renotify: false,
     data: { url: data.url || './' }
