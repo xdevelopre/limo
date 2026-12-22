@@ -101,8 +101,8 @@ check('v2.14 feature modules load on demand while the v2.15 UI override stays di
 check('module loader resolves sibling feature modules relative to the extracted core',app.includes("core: { file: './limo-v2.js?build=22402-ai-limits-referral-r1'")&&app.includes('new URL(spec.file, import.meta.url)'));
 check('module loader uses one shared dynamic import per module, without duplicate preflight downloads',app.includes('const importTask = (async () => {')&&app.includes('limoModulePromises.has(name)')&&app.includes('limoModulePromises.delete(name)')&&app.includes('await import(moduleUrl.href)')&&!app.includes('const probe = await fetch(moduleUrl'));
 check('module loader gives a useful file protocol warning',app.includes("location.protocol === 'file:'")&&app.includes('HTTPS'));
-check('module file exists beside index.html',fs.existsSync(path.join(root,'src/limo-v2.js')));
-check('v2.14 extension file exists and is loaded on demand',fs.existsSync(path.join(root,'src/limo-v2-14.js'))&&app.includes("loadLimoModule('workspace')")&&app.includes('window.LimoV214'));
+check('module file exists beside index.html',fs.existsSync(path.join(root,'app/src/limo-v2.js')));
+check('v2.14 extension file exists and is loaded on demand',fs.existsSync(path.join(root,'app/src/limo-v2-14.js'))&&app.includes("loadLimoModule('workspace')")&&app.includes('window.LimoV214'));
 check('module loader validates each exposed module API',app.includes('if (!window[spec.global]) throw new Error'));
 check('module bridge initializes before lazy feature imports',app.indexOf('window.LimoCore = {')<app.indexOf("window.addEventListener('limo:session-ready'"));
 check('feature module requires bridge',mod.includes('const core = window.LimoCore'));
@@ -168,7 +168,7 @@ check('Push database table has owner RLS policies',sql205.includes('create table
 check('service worker handles Push and notification clicks with refreshed v2.17.11 performance cache',sw.includes("addEventListener('push'")&&sw.includes("addEventListener('notificationclick'")&&sw.includes('limo-chat-v2.24.4-auth-redirect-r1')&&!sw.includes("'./src/limo-v2-15-ui.js'"));
 check('English UI strings are reversible back to Persian',mod.includes('localeOriginalText')&&mod.includes('localeOriginalAttrs')&&mod.includes('Object.assign(basicTranslations'));
 check('deep links validate membership before opening private chats',mod.includes("params.get('chat')")&&mod.includes("eq('user_id',user().uid)"));
-check('logo uses vector asset',app.includes('src="./logo.svg"')&&fs.existsSync(path.join(root,'logo.svg')));
+check('logo uses vector asset',app.includes('src="./app/logo.svg"')&&fs.existsSync(path.join(root,'app/logo.svg')));
 check('no legacy logo reference',!app.includes('logo.jpg'));
 check('logo SVG has no black background',!read('logo.svg').includes('fill="#000"'));
 const executableSql=sql205.replace(/--[^\n]*/g,'');
@@ -201,7 +201,7 @@ check('Google OAuth returns to the canonical Limo Pages path and no stale limoch
 check('Google login uses account selection and useful provider errors',app.includes("prompt:'select_account'")&&app.includes('Google Provider و Client ID/Secret'));
 check('account switcher UI lists stored accounts',app.includes('saved-account-list')&&app.includes('حساب‌های این دستگاه')&&app.includes('با یک لمس'));
 
-check('2.22.40 splash watchdog exposes a recovery panel and retry path when the main module is late',app.indexOf('window.__limoClearBootGuard') < app.indexOf('<script type="module" src="./src/limo-core.js?build=22404-auth-redirect-r1"') && app.includes('}, 1800);') && app.includes('}, 6000);') && app.includes('function revealWelcome()') && app.includes('limo-boot-recovery') && app.includes('window.retryLimoBoot') && app.includes('window.location.reload()'));
+check('2.22.40 splash watchdog exposes a recovery panel and retry path when the main module is late',app.indexOf('window.__limoClearBootGuard') < app.indexOf('<script type="module" src="./app/src/limo-core.js?build=22404-auth-redirect-r1"') && app.includes('}, 1800);') && app.includes('}, 6000);') && app.includes('function revealWelcome()') && app.includes('limo-boot-recovery') && app.includes('window.retryLimoBoot') && app.includes('window.location.reload()'));
 check('boot watchdog is cleared only after the main module initializes',app.includes('window.__limoClearBootGuard?.();'));
 
 check('offline shell assets are pre-cached while core and optional modules cache on demand',sw.includes("./offline.html")&&sw.includes("./src/offline.js")&&sw.includes("./src/limo-motion.css")&&!sw.includes("'./src/limo-core.js'")&&sw.includes('limo-core\\.js'));
@@ -212,7 +212,7 @@ check('service worker caches SDK and icon CDN dependencies cache-first',sw.inclu
 check('offline workspace and local outbox are implemented',read('src/offline.js').includes('ownerId')&&read('src/offline.js').includes('client_message_id'));
 check('offline page provides notes, drafts, local contacts and export',read('offline.html').includes('id="notes"')&&read('offline.html').includes('id="drafts"')&&read('offline.html').includes('id="contacts"')&&read('offline.html').includes('limo-offline-backup.json'));
 check('apps catalogue is a responsive icon grid',app.includes('.apps-catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'));
-check('source and edge functions are organized in folders',fs.existsSync(path.join(root,'src/limo-v2.js'))&&fs.existsSync(path.join(root,'supabase/functions/limo-push/index.ts'))&&fs.existsSync(path.join(root,'supabase/functions/limo-session-manager/index.ts')));
+check('source and edge functions are organized in folders',fs.existsSync(path.join(root,'app/src/limo-v2.js'))&&fs.existsSync(path.join(root,'app/supabase/functions/limo-push/index.ts'))&&fs.existsSync(path.join(root,'app/supabase/functions/limo-session-manager/index.ts')));
 
 const addon=read('src/limo-v2-14.js');
 const sql214=read('supabase/migrations/20261202090000_limo_v2_14_complete_workspace.sql');
@@ -349,7 +349,7 @@ check('2.17 App Center bundle is cached after lazy fetch rather than in the app 
 
 
 
-check('2.17.1 generated wallpaper uses the local Limo pattern asset and accent-aware CSS, with no remote image dependency',app.includes('Limo generated wallpaper — CSS only')&&app.includes("background-image:url('./wallpaper.svg')")&&!/background-image:[^;]*url\(['"]https?:/i.test(app.slice(app.indexOf('Limo generated wallpaper — CSS only'),app.indexOf('</style>',app.indexOf('Limo generated wallpaper — CSS only')))));
+check('2.17.1 generated wallpaper uses the local Limo pattern asset and accent-aware CSS, with no remote image dependency',app.includes('Limo generated wallpaper — CSS only')&&app.includes("background-image:url('./app/wallpaper.svg')")&&!/background-image:[^;]*url\(['"]https?:/i.test(app.slice(app.indexOf('Limo generated wallpaper — CSS only'),app.indexOf('</style>',app.indexOf('Limo generated wallpaper — CSS only')))));
 check('2.17.1 generated wallpaper follows the selected accent token',app.includes('--limo-wallpaper-line:color-mix(in srgb,var(--primary)')&&app.includes('--limo-wallpaper-dot:color-mix(in srgb,var(--primary)'));
 check('2.17.1 wallpaper has separate Aero White and Carbon Black contrast tuning',app.includes('html[data-theme="carbon"]')&&app.includes('--limo-wallpaper-line:color-mix(in srgb,var(--primary) 15%,transparent)'));
 check('2.17.1 custom per-chat uploaded wallpaper remains supported',app.includes('window.pickChatWallpaper=')&&app.includes('root.style.backgroundImage=')&&app.includes("root.style.removeProperty('background-image')"));
@@ -428,7 +428,7 @@ check('2.17.9 optional Supabase preference and chat-state reads do not block aut
 
 
 
-check('2.22.40 main core is an external ES module with boot error recovery and no longer embedded in index',read('index.html').includes('<script type="module" src="./src/limo-core.js?build=22404-auth-redirect-r1"')&&read('index.html').includes('onerror="window.__limoShowBootRecovery')&&!read('index.html').includes('<script type="module">')&&read('src/limo-core.js').length>180000);
+check('2.22.40 main core is an external ES module with boot error recovery and no longer embedded in index',read('index.html').includes('<script type="module" src="./app/src/limo-core.js?build=22404-auth-redirect-r1"')&&read('index.html').includes('onerror="window.__limoShowBootRecovery')&&!read('index.html').includes('<script type="module">')&&read('src/limo-core.js').length>180000);
 check('2.17.11 feature bundles are not loaded during initial page startup',!read('src/limo-core.js').includes("window.ensureLimoV2().catch")&&read('src/limo-core.js').includes("window.ensureLimoV2('core')"));
 check('2.17.11 all LimoV214 page routes load workspace before roadmap and App Center wrappers',
   ['appcenter','live','decision','voice','inbox','offline','studio','reputation','shell','secure','contacts','worldplus','games','music','market','search','news','posters'].every(key => read('src/limo-core.js').includes("'"+key+"'")) &&
@@ -488,8 +488,8 @@ check('2.19.4 composer uses pointer hold for voice and dynamic send behavior',pa
 check('2.19.4 image, video and sticker actions remain accessible from logo menu',composerCore.includes("['fa-image','تصویر'")&&composerCore.includes("['fa-video','ویدئو'")&&composerCore.includes("['fa-face-smile','استیکر'"));
 check('2.19.4 account switching is hidden behind explicit reveal controls',paperclipComposerMarkup.includes('toggleSavedAccounts()')&&paperclipComposerMarkup.includes('id="saved-account-list" class="account-switch-list tg-account-switch-list" hidden')&&composerCore.includes('window.toggleSavedAccounts'));
 check('2.19.4 submenu account list uses a unique id and is scoped to the open submenu',composerCore.includes('saved-account-list-submenu')&&composerCore.includes('#submenu.active #submenu-body #saved-account-list-submenu'));
-check('2.19.4 Vazirmatn is bundled locally with its OFL license',paperclipComposerMarkup.includes("./assets/fonts/Vazirmatn[wght].ttf")&&bundledFont.length>100000&&fontLicense.includes('SIL OPEN FONT LICENSE'));
-check('2.19.4 wallpaper includes a custom Limo brand pattern',paperclipComposerMarkup.includes("url('./wallpaper.svg')")&&read('wallpaper.svg').includes('<svg'));
+check('2.19.4 Vazirmatn is bundled locally with its OFL license',paperclipComposerMarkup.includes("./app/assets/fonts/Vazirmatn[wght].ttf")&&bundledFont.length>100000&&fontLicense.includes('SIL OPEN FONT LICENSE'));
+check('2.19.4 wallpaper includes a custom Limo brand pattern',paperclipComposerMarkup.includes("url('./app/wallpaper.svg')")&&read('wallpaper.svg').includes('<svg'));
 check('2.19.4 offline outbox registers Background Sync and SW notifies authenticated clients',composerCore.includes("registration.sync.register('limo-outbox')")&&swFile.includes("event.tag !== 'limo-outbox'")&&swFile.includes('LIMO_OUTBOX_SYNC'));
 check('2.19.4 service worker static host allowlist includes the icon and all SDK CDNs',swFile.includes("new Set([")&&swFile.includes("'cdnjs.cloudflare.com'")&&swFile.includes("'cdn.jsdelivr.net'")&&swFile.includes("'unpkg.com'")&&swFile.includes("'esm.sh'"));
 check('2.19.4 single composer button switches from microphone to send when text is entered',composerCore.includes("button.dataset.mode=hasText?'send':'voice'")&&composerCore.includes("hasText?'fa-arrow-up':'fa-microphone'")&&!paperclipComposerMarkup.includes('id="message-send-button"'));
@@ -522,7 +522,7 @@ check('2.19.8 voice hold is not stopped by pointer leaving the button',!read('in
 check('2.19.8 chat profile opens after ensuring the feature module is loaded',read('src/limo-core.js').includes("await window.ensureLimoV2('core')")&&read('src/limo-core.js').includes('await api.openUser(uid)'));
 check('2.19.8 call signaling catches up on answers missed before Realtime subscription',read('src/limo-core.js').includes("if(status==='SUBSCRIBED')")&&read('src/limo-core.js').includes('applyCallDocumentUpdate(data)')&&read('src/limo-core.js').includes('!callPc.remoteDescription'));
 check('2.19.8 failed call setup marks an already-created call as ended',read('src/limo-core.js').includes("if(updateServer&&endingCall?.id)")&&read('src/limo-core.js').includes("in('status',['ringing','active'])"));
-check('2.19.8 entry module receives a fresh cache-busting URL',read('index.html').includes('./src/limo-core.js?build=22404-auth-redirect-r1'));
+check('2.19.8 entry module receives a fresh cache-busting URL',read('index.html').includes('./app/src/limo-core.js?build=22404-auth-redirect-r1'));
 check('2.19.8 main feature module translates only added nodes and never observes characterData',read('src/limo-v2.js').includes('applyBasicLocale(locale,node)')&&read('src/limo-v2.js').includes("localeObserver.observe(document.body,{childList:true,subtree:true})")&&!read('src/limo-v2.js').includes('characterData:true'));
 check('2.19.8 main feature locale translation is scoped and idempotent',read('src/limo-v2.js').includes('function applyBasicLocale(locale,root=document.body)')&&read('src/limo-v2.js').includes('localeOriginalText.has(node)')&&read('src/limo-v2.js').includes('localeOriginalAttrs.get(el)'));
 check('2.19.8 message reaction picker matches the database allowlist',read('src/limo-core.js').includes("['❤️','😂','👍','👎','😮','😢','🔥','🥰','😁','👏','🙏','🎉']")&&read('supabase/migrations/limochat-v2.05-migration.sql').includes("'❤️','😂','👍','👎','😮','😢','🔥','🥰','😁','👏','🙏','🎉'"));
@@ -741,11 +741,11 @@ check('2.20.3 optional brand-logo request is deferred from critical startup',rea
 check('2.20.7 PWA, core and service-worker caches have a distinct fast-boot version',read('index.html').includes('limo-core.js?build=22404-auth-redirect-r1')&&read('src/limo-core.js').includes("appVersion: '2.22.35'")&&read('sw.js').includes('limo-chat-v2.24.4-auth-redirect-r1')&&read('sw.js').includes('limo-static-v1'));
 
 check('2.20.3 preconnect warms the Limo edge gateway and all supported SDK CDNs before module evaluation',read('index.html').includes('rel="preconnect" href="https://limo-ai-cloudflare.limochat-ai.workers.dev"')&&read('index.html').includes('rel="preconnect" href="https://esm.sh"')&&read('index.html').includes('rel="preconnect" href="https://cdn.jsdelivr.net"'));
-check('2.22.40 the core module is preloaded before the HTML parser reaches the app scripts',read('index.html').includes('rel="modulepreload" href="./src/limo-core.js?build=22404-auth-redirect-r1"'));
+check('2.22.40 the core module is preloaded before the HTML parser reaches the app scripts',read('index.html').includes('rel="modulepreload" href="./app/src/limo-core.js?build=22404-auth-redirect-r1"'));
 check('2.20.3 core no longer forces the splash back after the welcome watchdog has run',!read('src/limo-core.js').includes("window.navigateTo('splash')"));
 check('2.20.3 clearing the boot watchdog also reveals welcome instead of leaving users on splash',read('index.html').includes('window.__limoClearBootGuard = function ()')&&read('index.html').includes('revealWelcome();'));
 
-check('2.20.7 font is no longer high-priority preloaded and uses swap rendering',!read('index.html').includes('rel="preload" href="./assets/fonts/Vazirmatn[wght].ttf"')&&read('index.html').includes('font-display:swap'));
+check('2.20.7 font is no longer high-priority preloaded and uses swap rendering',!read('index.html').includes('rel="preload" href="./app/assets/fonts/Vazirmatn[wght].ttf"')&&read('index.html').includes('font-display:swap'));
 check('2.20.7 service worker registers after first paint rather than waiting for window.load',read('index.html').includes('requestIdleCallback(register, { timeout: 1800 })')&&!read('src/limo-core.js').includes("window.addEventListener('load', () => navigator.serviceWorker.register"));
 check('2.20.7 service worker app-shell install bounds each request and tolerates optional asset failures',read('sw.js').includes('new AbortController()')&&read('sw.js').includes("timeoutMs = absoluteUrl.includes('limo-core.js') || absoluteUrl.includes('limo-v2-14.js') ? 8000 : 3000")&&read('sw.js').includes('setTimeout(() => controller.abort(), timeoutMs)')&&read('sw.js').includes('Promise.all(APP_SHELL.map')&&read('sw.js').includes('new URL(path, self.registration.scope).href'));
 check('2.20.7 service worker keeps essential app pages and Limo Life in the shell cache',read('sw.js').includes("'./index.html'")&&read('sw.js').includes("'./offline.html'")&&read('sw.js').includes("'./src/limo-life.js?build=22004-fast-start'"));
@@ -766,7 +766,7 @@ check('2.20.7 service worker resolves every app-shell path to an absolute URL be
 check('2.20.7 service worker pre-caches the current HTML and core module before skipWaiting',read('sw.js').includes('appCache.match(INDEX_URL)')&&read('sw.js').includes('moduleCache.match(CORE_URL)')&&read('sw.js').includes('await self.skipWaiting()'));
 check('2.22.40 critical app/voice integrity failure rejects the update and keeps the previous worker',read('sw.js').includes('Critical Limo app shell files could not be cached')&&read('sw.js').includes('await caches.delete(CACHE_NAME)'));
 check('2.20.7 navigation and code offline fallbacks use a scope-resolved index URL',read('sw.js').includes('cache.match(INDEX_URL)')&&read('sw.js').includes('caches.match(INDEX_URL)')&&!read('sw.js').includes("cache.match('./index.html')"));
-check('2.22.40 current core and logger are included in warm-up with versioned modules stored separately',read('sw.js').includes("const CORE_ENTRY = './src/limo-core.js?build=22404-auth-redirect-r1'")&&read('sw.js').includes("'./src/limo-logger.js?build=21812-logger'")&&read('sw.js').includes('absoluteUrl.origin !== self.location.origin')&&read('sw.js').includes('(isVersionedJs ? moduleCache : appCache)'));
+check('2.22.40 current core and logger are included in warm-up with versioned modules stored separately',read('sw.js').includes("const CORE_ENTRY = './app/src/limo-core.js?build=22404-auth-redirect-r1'")&&read('sw.js').includes("'./app/src/limo-logger.js?build=21812-logger'")&&read('sw.js').includes('absoluteUrl.origin !== self.location.origin')&&read('sw.js').includes('(isVersionedJs ? moduleCache : appCache)'));
 
 check('2.20.7 service worker classifies query-versioned JavaScript by URL without fragile escaping',read('sw.js').includes("absoluteUrl.includes('.js?build=')"));
 
@@ -933,7 +933,7 @@ check('2.22.40 updater verifies release asset digests using SHA-256 before activ
 check('2.22.40 user records are not deleted while previous shell copies are retained',limoVoiceSw.includes("key.startsWith('limo-chat-v')")&&limoVoiceSw.includes('previousAppCaches.slice(0, Math.max(0, previousAppCaches.length - 2))')&&!limoVoiceSw.includes('indexedDB.deleteDatabase')&&!limoVoiceSw.includes('localStorage.clear'));
 check('2.22.40 app shell text resources all carry SHA-256 integrity values',Object.entries(limoIntegrity.files).filter(([path])=>!path.endsWith('.png')).length>=20&&Object.values(limoIntegrity.files).every(hash=>/^[a-f0-9]{64}$/.test(hash)));
 check('2.22.40 local speech loading remains active while assistantSetBusy releases the microphone',limoVoiceCore.includes('limoAssistantSpeechPending&&!speaking')&&limoVoiceCore.includes('limoAssistantSpeechPending=true')&&limoVoiceCore.includes('limoAssistantSpeechPending=false'));
-check('2.22.40 integrity metadata covers the app shell and all critical voice modules',limoIntegrity.buildId==='22404-auth-redirect-r1'&&limoIntegrity.files['./index.html']&&limoIntegrity.files['./src/limo-core.js?build=22404-auth-redirect-r1']&&limoIntegrity.files['./src/limo-persian-tts.js?build=22401-offline-first-r1']&&limoIntegrity.files['./src/limo-persian-tts-worker.js?build=22401-offline-first-r1']);
+check('2.22.40 integrity metadata covers the app shell and all critical voice modules',limoIntegrity.buildId==='22404-auth-redirect-r1'&&limoIntegrity.files['./index.html']&&limoIntegrity.files['./app/src/limo-core.js?build=22404-auth-redirect-r1']&&limoIntegrity.files['./app/src/limo-persian-tts.js?build=22401-offline-first-r1']&&limoIntegrity.files['./app/src/limo-persian-tts-worker.js?build=22401-offline-first-r1']);
 
 const voiceConsentCore=read('src/limo-core.js');
 const voiceConsentBridge=read('src/limo-persian-tts.js');
@@ -1010,7 +1010,7 @@ const integrityObj=JSON.parse(integrityText);
 check('2.24.2 deployment identifier agrees with the active build metadata',read('sw.js').includes("const RELEASE_BUILD_ID = '22404-auth-redirect-r1'")&&JSON.parse(integrityText).buildId==='22404-auth-redirect-r1');
 const digest=createHash('sha256').update(integrityText).digest('hex');
 check('2.24.2 exact release integrity hash matches expected SHA-256 bytes',read('sw.js').includes("RELEASE_INTEGRITY_SHA256 = '"+digest+"'")&&integrityObj.buildId==='22404-auth-redirect-r1'&&integrityObj.release==='2.24.4');
-check('2.24.2 integrity file digests cover current HTML, core and referral code',integrityObj.files['./index.html']===createHash('sha256').update(read('index.html')).digest('hex')&&integrityObj.files['./src/limo-core.js?build=22404-auth-redirect-r1']===createHash('sha256').update(read('src/limo-core.js')).digest('hex')&&integrityObj.files['./src/limo-v2.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-v2.js')).digest('hex'));
+check('2.24.2 integrity file digests cover current HTML, core and referral code',integrityObj.files['./index.html']===createHash('sha256').update(read('index.html')).digest('hex')&&integrityObj.files['./app/src/limo-core.js?build=22404-auth-redirect-r1']===createHash('sha256').update(read('src/limo-core.js')).digest('hex')&&integrityObj.files['./app/src/limo-v2.js?build=22402-ai-limits-referral-r1']===createHash('sha256').update(read('src/limo-v2.js')).digest('hex'));
 
 check('2.24.4 Telegram-style navigation contains the right-side drawer and four primary tabs',read('index.html').includes('id="limo-tg-drawer"')&&read('index.html').includes('لیمو چت')&&read('index.html').includes('switchTab(\'apps\',this)')&&read('index.html').includes('switchTab(\'settings\',this)')&&read('index.html').includes('switchTab(\'profile\',this)'));
 check('2.24.4 inbox supports separate private, group and channel folders',read('src/limo-core.js').includes("filter:'groups',name:'گروه‌ها'")&&read('src/limo-core.js').includes("filter:'channels',name:'کانال‌ها'")&&read('src/limo-core.js').includes("chat.chatKind === 'group'")&&read('src/limo-core.js').includes("chat.chatKind === 'channel'"));
