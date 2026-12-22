@@ -118,21 +118,58 @@ if (typeof createClient !== 'function') throw new Error('Supabase SDK loaded wit
 const SUPABASE_DIRECT_URL = 'https://zvgpqakgaudtrxjgsrfk.supabase.co';
 const SUPABASE_URL = LIMO_EDGE_BASE_URL + '/supabase';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_lSw6y-X7uR-H8QBxelToNQ_0RzQ9P2P';
-function supabaseFetchWithTimeout(input, init = {}) {
-  if (typeof AbortController !== 'function') return fetch(input, init);
-  const controller = new AbortController();
-  const externalSignal = init.signal;
-  const abortFromCaller = () => controller.abort();
-  if (externalSignal?.aborted) controller.abort();
-  else externalSignal?.addEventListener?.('abort', abortFromCaller, { once: true });
+async function supabaseFetchWithTimeout(input, init = {}) {
   const requestUrl = typeof input === 'string' ? input : (input?.url || String(input || ''));
   const requestMethod = String(init.method || input?.method || 'GET').toUpperCase();
   const isRestRead = requestMethod === 'GET' && requestUrl.includes('/rest/v1/');
-  const timer = setTimeout(() => controller.abort(), isRestRead ? 7500 : 12000);
-  return fetch(input, { ...init, signal: controller.signal }).finally(() => {
-    clearTimeout(timer);
-    externalSignal?.removeEventListener?.('abort', abortFromCaller);
-  });
+  const timeoutMs = isRestRead ? 7500 : 12000;
+  const externalSignal = init.signal || (typeof Request !== 'undefined' && input instanceof Request ? input.signal : null);
+  const originalRequest = new Request(input, init);
+  const retryRequest = originalRequest.clone();
+  let directFallbackUrl = null;
+  try {
+    const parsed = new URL(requestUrl);
+    const edgeOrigin = new URL(LIMO_EDGE_BASE_URL).origin;
+    if (parsed.origin === edgeOrigin && parsed.pathname.startsWith('/supabase/')) {
+      directFallbackUrl = SUPABASE_DIRECT_URL + parsed.pathname.slice('/supabase'.length) + parsed.search;
+    }
+  } catch (_) {}
+
+  const attempt = async request => {
+    const controller = new AbortController();
+    const abortFromCaller = () => controller.abort();
+    if (externalSignal?.aborted) controller.abort();
+    else externalSignal?.addEventListener?.('abort', abortFromCaller, { once: true });
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(new Request(request, { signal: controller.signal }));
+    } finally {
+      clearTimeout(timer);
+      externalSignal?.removeEventListener?.('abort', abortFromCaller);
+    }
+  };
+
+  let proxyResponse = null;
+  let proxyError = null;
+  try {
+    proxyResponse = await attempt(originalRequest);
+    if (!directFallbackUrl || proxyResponse.status < 500) return proxyResponse;
+  } catch (error) {
+    proxyError = error;
+    if (externalSignal?.aborted) throw error;
+    if (!directFallbackUrl) throw error;
+  }
+
+  try {
+    // The edge proxy is preferred for restricted networks; retry the same authenticated
+    // request against the project's public API only when the proxy is unreachable or 5xx.
+    const directRequest = new Request(directFallbackUrl, retryRequest);
+    const directResponse = await attempt(directRequest);
+    if (directResponse.status < 500 || !proxyResponse) return directResponse;
+  } catch (directError) {
+    if (!proxyResponse) throw directError || proxyError;
+  }
+  return proxyResponse;
 }
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
