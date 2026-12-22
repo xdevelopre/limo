@@ -23,6 +23,6 @@
     "./app/src/limo-persian-tts.js?build=22401-offline-first-r1": "e00fa1bfce34aa30922558dfdd62663e8c34a4014dc7c1c5b1487303a4508bf0",
     "./app/src/limo-persian-tts-worker.js?build=22401-offline-first-r1": "9181e40b181862f3ff4546d2064d710f7dae7853ca064da73e64e2354eba676e",
     "./app/src/limo-v2.js?build=22402-ai-limits-referral-r1": "d4f6136554ae4ecab3155a359373b3cfc4fa7c09e992cfa39a0ab6d9e7cfc15a",
-    "./app/src/limo-core.js?build=22405-network-fallback-r1": "54b4ac4fdaa2b28769db3aa8155a86b5f4eae71f7226a71f1aa9a336efe16752"
+    "./app/src/limo-core.js?build=22405-network-fallback-r1": "e0867cdb2ee6deb15d3666530aabb8c4af679ad2a01ae2f2a30658fc930762b4"
   }
 }
