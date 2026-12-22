@@ -1537,7 +1537,7 @@
             <p>با اشتراک پرمیوم لیموچت، از امکانات ویژه و تجربه‌ای کامل‌تر در گفتگوهایت استفاده کن.</p>
             <div class="limo-premium-hero-status" id="premium-status-badge"><i class="fa-solid fa-shield-halved"></i> در حال بررسی وضعیت اشتراک…</div>
           </div>
-          <div class="limo-premium-hero-mark"><img src="./logo.svg" alt="Limo Chat"></div>
+          <div class="limo-premium-hero-mark"><img src="./app/logo.svg" alt="Limo Chat"></div>
           <span class="limo-premium-orbit orbit-one" aria-hidden="true"></span>
           <span class="limo-premium-orbit orbit-two" aria-hidden="true"></span>
         </section>
@@ -2084,7 +2084,7 @@
     if(chatId && !userShortcutHandled){
       userShortcutHandled=true;
       try{
-        if(chatId==='global'){await window.openChatRoom?.('global','گفتگوی عمومی','./logo.svg',[],'global');}
+        if(chatId==='global'){await window.openChatRoom?.('global','گفتگوی عمومی','./app/logo.svg',[],'global');}
         else {const {data:member,error}=await db.from('chat_members').select('chat_id').eq('chat_id',chatId).eq('user_id',user().uid).maybeSingle();if(error||!member)throw new Error('این گفتگو برای حساب شما قابل دسترسی نیست.');await window.openChatRoom?.(chatId,'گفتگوی خصوصی','',[],'private');}
       }catch(error){toast('بازکردن گفتگو از اعلان ناموفق بود: '+(error.message||''));}
       finally{history.replaceState({},'',location.pathname+location.hash);}

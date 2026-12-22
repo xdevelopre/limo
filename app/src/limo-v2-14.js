@@ -128,7 +128,7 @@
   function go(key) {
     if (key === 'voice') { window.closeSubMenu?.(); window.switchTab?.('calls'); return; }
     if (key === 'inbox') { window.closeSubMenu?.(); window.switchTab?.('main'); return; }
-    if (key === 'offline') { window.location.href = './offline.html'; return; }
+    if (key === 'offline') { window.location.href = './app/offline.html'; return; }
     if (typeof window.openSubMenu === 'function') window.openSubMenu(key);
   }
   function renderAppCenter() {
@@ -846,7 +846,7 @@
     if (!requireUser()) return;
     setPage('Limo Offline', '<div class="l14-card"><h3>' + t('ابزارهای آفلاین','Offline tools') + '</h3><p class="l14-muted">' + t('یادداشت‌ها، پیش‌نویس‌ها، دفترچه محلی و صف ارسال متن روی دستگاه ذخیره می‌شوند. ارسال و همگام‌سازی پیام نیازمند اتصال اینترنت است.','Notes, drafts, local contacts and the text outbox are stored on this device. Sending and synchronization require internet.') + '</p><button class="l14-btn" onclick="LimoV214.openOfflinePage()">' + t('بازکردن فضای آفلاین','Open offline workspace') + '</button></div>');
   }
-  function openOfflinePage() { window.location.href = './offline.html'; }
+  function openOfflinePage() { window.location.href = './app/offline.html'; }
   function renderStudio() {
     if (!requireUser()) return;
     setPage('Limo Studio', '<div class="l14-card"><h3>' + t('ساخت محتوا','Create content') + '</h3><p class="l14-muted">' + t('از ابزارهای موجود برای انتشار پست اجتماعی یا پوستر رویداد استفاده کنید.','Use the available tools to publish a social post or an event poster.') + '</p><button class="l14-btn" onclick="LimoV214.openStudioWorld()">' + t('ساخت پست در Limo World','Create a World post') + '</button><button class="l14-btn secondary" onclick="LimoV214.openStudioPoster()">' + t('ساخت پوستر رویداد','Create event poster') + '</button></div>');

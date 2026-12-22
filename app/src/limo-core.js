@@ -2066,7 +2066,7 @@ function notificationMessagePreview(row) {
 }
 async function resolveIncomingNotificationContext(row, table) {
   const chatKey = table === 'global_messages' ? 'global' : String(row?.chat_id || '');
-  if (chatKey === 'global') return { chatKey, name: 'گفتگوی عمومی', kind: 'global', avatar: './logo.svg' };
+  if (chatKey === 'global') return { chatKey, name: 'گفتگوی عمومی', kind: 'global', avatar: './app/logo.svg' };
   const cached = chatListCache.find(chat => String(chat.id) === chatKey);
   if (cached) return {
     chatKey,
@@ -2119,8 +2119,8 @@ function notificationTargetUrl(chatKey, messageId) {
   return target.href;
 }
 async function openNotificationChat(chatKey) {
-  if (chatKey === 'global') return window.openChatRoom?.('global', 'گفتگوی عمومی', './logo.svg', [], 'global');
-  if (chatKey === 'bot') return window.openChatRoom?.('bot', 'لیمو بات', './logo.svg', [], 'bot');
+  if (chatKey === 'global') return window.openChatRoom?.('global', 'گفتگوی عمومی', './app/logo.svg', [], 'global');
+  if (chatKey === 'bot') return window.openChatRoom?.('bot', 'لیمو بات', './app/logo.svg', [], 'bot');
   let chat = chatListCache.find(item => String(item.id) === String(chatKey));
   if (!chat) {
     await loadChatList();
@@ -3666,8 +3666,8 @@ function renderChatList(chats = []) {
     container.append(summary);
   }
   const rows = [];
-  if (chatInboxFilter === 'all' || chatInboxFilter === 'bot') rows.push({id:'bot',name:'لیمو بات',avatar:'./logo.svg',lastMessage:'دستیار راهنمای داخل برنامه',type:'bot'});
-  if (chatInboxFilter === 'all' || chatInboxFilter === 'public') rows.push({id:'global',name:'گفتگوی عمومی',avatar:'./logo.svg',lastMessage:'گفتگوی جمعی لیمو چت',type:'global'});
+  if (chatInboxFilter === 'all' || chatInboxFilter === 'bot') rows.push({id:'bot',name:'لیمو بات',avatar:'./app/logo.svg',lastMessage:'دستیار راهنمای داخل برنامه',type:'bot'});
+  if (chatInboxFilter === 'all' || chatInboxFilter === 'public') rows.push({id:'global',name:'گفتگوی عمومی',avatar:'./app/logo.svg',lastMessage:'گفتگوی جمعی لیمو چت',type:'global'});
   const eligible = chats.filter(chat => !hidden.has(chat.id) && !(chat.participants || []).some(uid => isBlocked(uid) && uid !== currentUserData.uid));
   let selected = [];
   if (chatInboxFilter === 'archived') selected = eligible.filter(chat => archived.has(chat.id));
@@ -5313,7 +5313,7 @@ window.renderSubMenu = key => {
     const locale=userPrefs.locale||'fa'; const direction=userPrefs.direction||(locale==='en'?'ltr':'rtl');
     html=`<div class="setting-card"><h3>زبان بخش‌های چندزبانه</h3><div class="setting-line"><span>فارسی</span><input type="radio" name="limo-locale" ${locale==='fa'?'checked':''} onchange="setAppLanguage('fa','rtl')"></div><div class="setting-line"><span>English</span><input type="radio" name="limo-locale" ${locale==='en'?'checked':''} onchange="setAppLanguage('en','ltr')"></div><div class="setting-line"><span>العربية</span><input type="radio" name="limo-locale" ${locale==='ar'?'checked':''} onchange="setAppLanguage('ar','rtl')"></div><p class="help">این انتخاب بر بخش‌های چندزبانه و قالب تاریخ اثر می‌گذارد؛ برخی متن‌های اصلی رابط هنوز فارسی هستند.</p></div><div class="setting-card"><h3>جهت نمایش</h3><div class="setting-line"><span>راست‌چین (RTL)</span><input type="radio" name="limo-direction" ${direction==='rtl'?'checked':''} onchange="setAppDirection('rtl')"></div><div class="setting-line"><span>چپ‌چین (LTR)</span><input type="radio" name="limo-direction" ${direction==='ltr'?'checked':''} onchange="setAppDirection('ltr')"></div></div><div class="setting-card"><h3>مترجم خودکار پیام‌ها</h3><div class="setting-line"><span>ترجمه پیام‌های دریافتی به زبان انتخاب‌شده</span><input class="switch" type="checkbox" id="pref-auto-translate" ${userPrefs.autoTranslate?'checked':''} onchange="setAutoTranslate(this.checked)"></div><p class="help">برای ترجمه، متن پیام‌های دریافتی به Google Translate فرستاده می‌شود. این قابلیت فقط با فعال‌سازی خودت کار می‌کند و ترجمه‌ها روی سرور لیمو ذخیره نمی‌شوند.</p></div>`;
   } else if (key === 'about') {
-    title.textContent = 'درباره لیمو چت'; html = `<div class="setting-card" style="text-align:center;padding:26px"><div class="brand-mark"><img src="./logo.svg" alt="Limo Chat"></div><h2>لیمو چت</h2><p>نسخه 2.17.11</p><p><b>ساخته شده توسط امیرمحمد انصاری جابری</b></p><p>پیام‌رسان وب با رابط فارسی، Supabase و قابلیت نصب PWA. تماس‌ها و E2EE محدودیت‌های این نسخه را دارند؛ گزارش TEST-REPORT.md را ببینید.</p><button class="btn outline full" onclick="copyInvite()">کپی لینک رسمی لیموچت</button></div>`;
+    title.textContent = 'درباره لیمو چت'; html = `<div class="setting-card" style="text-align:center;padding:26px"><div class="brand-mark"><img src="./app/logo.svg" alt="Limo Chat"></div><h2>لیمو چت</h2><p>نسخه 2.17.11</p><p><b>ساخته شده توسط امیرمحمد انصاری جابری</b></p><p>پیام‌رسان وب با رابط فارسی، Supabase و قابلیت نصب PWA. تماس‌ها و E2EE محدودیت‌های این نسخه را دارند؛ گزارش TEST-REPORT.md را ببینید.</p><button class="btn outline full" onclick="copyInvite()">کپی لینک رسمی لیموچت</button></div>`;
   } else {
     title.textContent = 'تنظیمات';
     html = `<div class="setting-card"><h3>این بخش تعریف نشده است</h3><p>این گزینه در نسخه ۲.۰۱ هنوز صفحه عملیاتی ندارد. برای جلوگیری از نمایش یک صفحه خالی، این پیام راهنما نمایش داده می‌شود.</p><button class="btn outline full" onclick="closeSubMenu()">بازگشت به تنظیمات</button></div>`;
