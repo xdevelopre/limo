@@ -4,7 +4,7 @@
 // Voice defer/return path preserves an enabled mic without reopening the modal.
 // register() checks and installs the worker; do not call update() before its script URL is established.
 const RELEASE_BUILD_ID = '22405-network-fallback-r1';
-const RELEASE_INTEGRITY_SHA256 = '1a9774684079de975c459a10974cbffb0f58e8d6afd0d4c2b2bf92c59ae6b23c';
+const RELEASE_INTEGRITY_SHA256 = '08299cd0e816b0d41285715a7465b04287ff3dde696fb76306dbb2175434e52c';
 const CACHE_NAME = 'limo-chat-v2.24.5-network-fallback-r1';
 const STATIC_CACHE = 'limo-static-v1';
 const MODULE_CACHE = 'limo-modules-v1';
